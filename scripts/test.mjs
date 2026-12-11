@@ -12,23 +12,29 @@ const css = readFileSync(join(dist, "assets/site.css"), "utf8");
 
 const titles = [
   "Taste Skill",
-  "Charakuru",
   "sprite-gen",
-  "Pisper",
   "pixelfx",
   "Recordly",
   "VoiceStudio",
   "video-talkcraft",
-  "FrameRonin",
   "video-shotcraft",
   "auto-motion",
-  "See-through",
   "Ian Xiaohei Illustrations",
   "vibe-motion skills",
+];
+const removed = [
+  "Godot Engine",
+  "Three.js",
+  "Hallmark",
+  "Art of the Title",
+  "ShotDeck",
+  "Charakuru",
+  "Pisper",
+  "FrameRonin",
+  "See-through",
   "Developer Roadmap",
   "TeleChat",
 ];
-const removed = ["Godot Engine", "Three.js", "Hallmark", "Art of the Title", "ShotDeck"];
 
 const failures = [];
 const expect = (ok, message) => {
@@ -47,12 +53,17 @@ expect((index.match(/class="frame"/g) || []).length === titles.length, "每条�
 expect(skills.includes("Taste Skill") && !skills.includes("Recordly"), "Skills 分类页串了别的分类");
 expect(existsSync(join(dist, "c/video/index.html")), "缺少视频分类页");
 expect(existsSync(join(dist, "c/character/index.html")), "缺少角色分类页");
-expect(existsSync(join(dist, "c/tools/index.html")), "缺少开发工具分类页");
+expect(!existsSync(join(dist, "c/tools/index.html")), "空掉的开发工具分类页还应删掉");
+expect(!index.includes("开发工具"), "空分类不应再出现在导航");
 expect(!existsSync(join(dist, "c/github/index.html")), "旧的 GitHub 分类页还应删掉");
 expect(existsSync(join(dist, "assets/previews/taste-skill.png")), "预览图没有复制进站点");
 const xpage = readFileSync(join(dist, "x/index.html"), "utf8");
 expect(index.includes(`${base}/x/`), "首页应能进入 X 灵感");
 expect(xpage.includes("No.001"), "X 灵感缺少编号");
+expect(xpage.includes("No.002"), "X 灵感缺少第二条");
+expect(xpage.indexOf("No.002") < xpage.indexOf("No.001"), "同一天的新编号应排在前面");
+expect(xpage.includes("https://x.com/Eris_Create_Lab/status/2131225609489793165"), "第二条缺少原帖");
+expect(existsSync(join(dist, "assets/x/002.jpg")), "第二条图片没有复制进站点");
 expect(xpage.includes("去原帖"), "X 灵感缺少去原帖");
 expect(xpage.includes("复制给 AI"), "X 灵感缺少复制给 AI");
 expect(xpage.includes("@videoai_otaku"), "X 灵感缺少作者");

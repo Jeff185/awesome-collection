@@ -11,8 +11,4 @@
 
 - id: character
   name: 角色与像素
-  blurb: 虚拟形象、序列帧和像素画面。
-
-- id: tools
-  name: 开发工具
-  blurb: 代理工作台、学习路线和开源模型。
+  blurb: 序列帧、图集和像素画面。

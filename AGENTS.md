@@ -9,7 +9,7 @@
 3. `preview` 必填。优先用仓库 README 里的真实产品图，或 GitHub 的 Open Graph 图 `https://opengraph.githubassets.com/1/owner/repo`。可以下载到 `assets/previews/`，在字段里写 `assets/previews/文件名`。
 4. `note` 用简体中文，一两句，说明它实际是什么。它会显示在预览图下面。不要写星标数，不要写空话。
 5. `agent_prompt` 用简体中文写成一段可直接粘贴的话，包含仓库地址、它做什么、适合用在什么时候、按 README 写明的安装或使用方式。
-6. `category` 必须是 `data/categories.yaml` 里的 `id`。现有四类：`skills`、`video`、`character`、`tools`。某一类空了就删掉那一类。只有星标里出现新的种类时才加分类。
+6. `category` 必须是 `data/categories.yaml` 里的 `id`。现有三类：`skills`、`video`、`character`。某一类空了就删掉那一类。只有星标里出现新的种类时才加分类。
 7. `id` 用英文短横线，不和已有条目重复。`added` 用当天日期，格式 `YYYY-MM-DD`。
 8. 跑 `npm run check`。它失败就按报错改 YAML，不要放宽校验。
 

@@ -29,8 +29,7 @@
 | --- | --- | --- |
 | `skills` | Skills | 装进编程代理里用的技能 |
 | `video` | 视频与声音 | 录屏、配音、用代理做片子 |
-| `character` | 角色与像素 | 虚拟形象、序列帧、像素画面 |
-| `tools` | 开发工具 | 代理工作台、学习路线、开源模型 |
+| `character` | 角色与像素 | 序列帧、图集、像素画面 |
 
 分类本身在 [`data/categories.yaml`](data/categories.yaml)。要新增一类，在那里加一块，再让条目的 `category` 对上它的 `id`。
 
