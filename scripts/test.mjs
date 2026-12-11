@@ -50,6 +50,16 @@ expect(existsSync(join(dist, "c/character/index.html")), "缺少角色分类页"
 expect(existsSync(join(dist, "c/tools/index.html")), "缺少开发工具分类页");
 expect(!existsSync(join(dist, "c/github/index.html")), "旧的 GitHub 分类页还应删掉");
 expect(existsSync(join(dist, "assets/previews/taste-skill.png")), "预览图没有复制进站点");
+const xpage = readFileSync(join(dist, "x/index.html"), "utf8");
+expect(index.includes(`${base}/x/`), "首页应能进入 X 灵感");
+expect(xpage.includes("No.001"), "X 灵感缺少编号");
+expect(xpage.includes("去原帖"), "X 灵感缺少去原帖");
+expect(xpage.includes("复制给 AI"), "X 灵感缺少复制给 AI");
+expect(xpage.includes("@videoai_otaku"), "X 灵感缺少作者");
+expect(xpage.includes("https://x.com/videoai_otaku/status/2131223916412547076"), "X 灵感缺少原帖");
+expect(xpage.includes(`${base}/assets/x/001.jpg`), "X 灵感图片路径不对");
+expect(existsSync(join(dist, "assets/x/001.jpg")), "X 灵感图片没有复制进站点");
+expect(xpage.includes("仓库"), "X 灵感页应能回到仓库板块");
 expect(!/\b(Inter|Roboto|linear-gradient|radial-gradient)\b/i.test(css), "CSS 里不该出现被禁的字体或渐变");
 
 for (const name of ["fragment-mono-400.woff2", "noto-sans-sc-400.woff2", "noto-serif-sc-700.woff2"]) {

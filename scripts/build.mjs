@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadData } from "./data.mjs";
+import { loadData, loadInspirations } from "./data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -12,6 +12,7 @@ const repo = "https://github.com/Jeff185/awesome-collection";
 const fontAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 const { categories, items } = loadData();
+const inspirations = loadInspirations();
 const categoryById = new Map(categories.map((category) => [category.id, category]));
 const tagged = items.map((item) => ({
   ...item,
@@ -34,6 +35,7 @@ pages.push({
   lede: "只收录 GitHub 上标过星的项目，按类翻。",
   currentCategory: "",
   currentTag: "",
+  section: "repos",
   entries: tagged,
 });
 
@@ -48,6 +50,7 @@ for (const category of categories) {
     lede: category.blurb,
     currentCategory: category.id,
     currentTag: "",
+    section: "repos",
     entries: tagged.filter((item) => item.category === category.id),
   });
 }
@@ -63,9 +66,22 @@ for (const tag of tags) {
     lede: "册子里标了这个词的条目。",
     currentCategory: "",
     currentTag: tag,
+    section: "repos",
     entries: tagged.filter((item) => item.tags.includes(tag)),
   });
 }
+
+pages.push({
+  path: "/x/",
+  file: "x/index.html",
+  title: "X 灵感",
+  description: "从 X 上收来的做法，按编号记着。",
+  heading: "X 灵感",
+  headingClass: "",
+  lede: "从 X 上收来的做法，按编号记着。",
+  section: "x",
+  inspirations,
+});
 
 const htmlPages = pages.map((page) => ({ ...page, html: render(page) }));
 htmlPages.push({
@@ -79,6 +95,7 @@ htmlPages.push({
     lede: "链接可能写旧了。",
     currentCategory: "",
     currentTag: "",
+    section: "repos",
     entries: [],
     missing: true,
   }),
@@ -100,14 +117,19 @@ writeFileSync(join(dist, ".nojekyll"), "");
 
 for (const item of tagged) {
   if (!item.preview.startsWith("assets/")) continue;
-  const from = join(root, item.preview);
-  if (!existsSync(from)) throw new Error(`${item.id} 的 preview 文件不存在: ${item.preview}`);
-  const dest = join(dist, item.preview);
+  copyAsset(item.preview);
+}
+for (const entry of inspirations) copyAsset(entry.image);
+
+console.log(`已生成 ${htmlPages.length} 个页面，${tagged.length} 条仓库，${inspirations.length} 条 X 灵感，字体子集 ${[...charset].length} 个字符。`);
+
+function copyAsset(relativePath) {
+  const from = join(root, relativePath);
+  if (!existsSync(from)) throw new Error(`文件不存在: ${relativePath}`);
+  const dest = join(dist, relativePath);
   mkdirSync(dirname(dest), { recursive: true });
   copyFileSync(from, dest);
 }
-
-console.log(`已生成 ${htmlPages.length} 个页面，${tagged.length} 条，字体子集 ${[...charset].length} 个字符。`);
 
 function render(page) {
   const css = href("/assets/site.css");
@@ -121,18 +143,9 @@ function render(page) {
     })
     .join("");
   const allCurrent = page.path === "/" ? ' aria-current="page"' : "";
-  const slips = page.entries.map((item) => renderSlip(item, page.currentTag)).join("");
-  const finder = page.missing
-    ? `<p class="empty"><a href="${esc(home)}">回到册子</a></p>`
-    : `<form class="find" role="search" method="get" action="${esc(page.path === "/" ? home : href(page.path))}">
-        <label for="q">搜索</label>
-        <input id="q" name="q" type="search" placeholder="标题、备注或标签" autocomplete="off" enterkeyhint="search">
-        <button type="button" id="clear" hidden>清除筛选</button>
-      </form>
-      <p class="count" role="status" aria-live="polite"><span data-count>${page.entries.length}</span> <span class="unit">条</span></p>
-      <p id="empty" class="empty" hidden>没有对上的条目。</p>
-      <ul class="slips">${slips}</ul>
-      <noscript><p class="noscript">分类和标签可以直接打开。搜索需要脚本。</p></noscript>`;
+  const reposCurrent = page.section === "repos" ? ' aria-current="page"' : "";
+  const xCurrent = page.section === "x" ? ' aria-current="page"' : "";
+  const body = page.section === "x" ? renderX(page) : renderRepos(page, nav, allCurrent, home);
 
   return `<!DOCTYPE html>
 <html lang="zh-Hans">
@@ -158,6 +171,10 @@ function render(page) {
   <header class="top">
     <div class="wrap top-bar">
       <a class="wordmark" href="${esc(home)}">收藏册</a>
+      <nav class="sections" aria-label="板块">
+        <a href="${esc(home)}"${reposCurrent}>仓库</a>
+        <a href="${esc(href("/x/"))}"${xCurrent}>X 灵感</a>
+      </nav>
       <a class="quiet" href="${repo}">查看仓库</a>
     </div>
   </header>
@@ -168,16 +185,12 @@ function render(page) {
         <p class="lede">${esc(page.lede)}</p>
         <div class="mast-rule"></div>
       </header>
-      <nav class="cats" aria-label="分类">
-        <a href="${esc(home)}"${allCurrent}>全部</a>
-        ${nav}
-      </nav>
-      ${finder}
+      ${body}
     </div>
   </main>
   <footer class="colophon">
     <div class="wrap">
-      <p>条目写在 data/items.yaml 里。改完推到 main，Actions 会把它发布到 Pages。</p>
+      <p>仓库写在 data/items.yaml，X 灵感写在 data/x-inspirations.yaml。改完推到 main，Actions 会把它发布到 Pages。</p>
       <p class="foot-links">
         <a href="${repo}">查看仓库</a>
         <a href="${esc(home)}">回到首页</a>
@@ -189,6 +202,52 @@ function render(page) {
 </body>
 </html>
 `;
+}
+
+function renderRepos(page, nav, allCurrent, home) {
+  if (page.missing) return `<p class="empty"><a href="${esc(home)}">回到册子</a></p>`;
+  const slips = page.entries.map((item) => renderSlip(item, page.currentTag)).join("");
+  return `<nav class="cats" aria-label="分类">
+        <a href="${esc(home)}"${allCurrent}>全部</a>
+        ${nav}
+      </nav>
+      <form class="find" role="search" method="get" action="${esc(page.path === "/" ? home : href(page.path))}">
+        <label for="q">搜索</label>
+        <input id="q" name="q" type="search" placeholder="标题、备注或标签" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="clear" hidden>清除筛选</button>
+      </form>
+      <p class="count" role="status" aria-live="polite"><span data-count>${page.entries.length}</span> <span class="unit">条</span></p>
+      <p id="empty" class="empty" hidden>没有对上的条目。</p>
+      <ul class="slips">${slips}</ul>
+      <noscript><p class="noscript">分类和标签可以直接打开。搜索需要脚本。</p></noscript>`;
+}
+
+function renderX(page) {
+  const cards = page.inspirations
+    .map((entry) => {
+      const prompt = String(entry.agent_prompt).replace(/\s+/g, " ").trim();
+      const handle = entry.handle.replace(/^@/, "");
+      return `<li class="slip x-card">
+        <a class="frame" href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">
+          <img src="${esc(href(`/${entry.image}`))}" alt="">
+        </a>
+        <div class="slip-body">
+          <div class="x-head">
+            <h2 class="x-no">${esc(entry.label)}</h2>
+            <time datetime="${esc(entry.added)}">${esc(entry.added)}</time>
+          </div>
+          <p class="intro">${esc(entry.summary)}</p>
+          <p class="x-author">${esc(entry.author)} <span>@${esc(handle)}</span></p>
+          <div class="actions">
+            <a class="btn btn-open" href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">去原帖<span class="sr">，在新标签页打开</span></a>
+            <button type="button" class="btn btn-copy" data-prompt="${esc(prompt)}">复制给 AI</button>
+          </div>
+        </div>
+      </li>`;
+    })
+    .join("");
+  return `<p class="count"><span>${page.inspirations.length}</span> <span class="unit">条</span></p>
+      <ul class="slips x-list">${cards}</ul>`;
 }
 
 function renderSlip(item, currentTag) {

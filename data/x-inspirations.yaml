@@ -1,0 +1,12 @@
+# X 灵感。新帖子加在文件末尾。number 一旦写上就不要改，页面按加入日期从新到旧排。
+# image 必须是仓库里的文件，例如 assets/x/001.jpg，不要用外链。
+# summary 是显示在图下的一句话。agent_prompt 是「复制给 AI」要粘贴的整段话。
+
+- number: 1
+  url: https://x.com/videoai_otaku/status/2131223916412547076
+  author: 動画AIオタクちゃん
+  handle: videoai_otaku
+  added: 2026-12-11
+  image: assets/x/001.jpg
+  summary: 让 AI 驱动拆好部件的角色时，别说“动得好看点”，改用 Live2D 专业术语（变形器、物理演算、剪贴蒙版等）下指令，效果好得多；作者把 16 个术语配示例做成了视频。
+  agent_prompt: "参考灵感：@videoai_otaku 的帖子 https://x.com/videoai_otaku/status/2131223916412547076 。要点：用 AI 让分好图层/部件的角色（如 Nano Banana 3 拆件）动起来时，不要用“自然地动一下”这种模糊描述，而要用 Live2D 专业术语精确下指令。例：转头时脸看起来扁平 → “给脸加弯曲变形器（Warp Deformer），眼睛和嘴的位移幅度更大，做出侧转效果”；甩头时头发不动 → “加物理演算，让头发比头部动作稍微延迟地摆动”；黑眼珠超出眼白 → “给黑眼珠加以眼白为基准的剪贴蒙版”。请在帮我做角色动画或写动画指令时，优先用这类 Live2D 术语描述想要的动作。"
