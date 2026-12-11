@@ -1,6 +1,6 @@
 # 收藏册
 
-工作台上的一本公开册子。这里按类收着有用的 GitHub 仓库、视频风格参考、AI agent skills，以及设计、三维和 Live2D 资料。
+只收录 [Jeff185](https://github.com/Jeff185) 在 GitHub 上标过星的公开仓库。每条都有真实预览图、一句中文介绍，以及一段可以复制给自己的 AI 代理的说明。
 
 在线地址：[https://jeff185.github.io/awesome-collection/](https://jeff185.github.io/awesome-collection/)
 
@@ -10,28 +10,34 @@
 
 | id | 页面上的名字 | 放什么 |
 | --- | --- | --- |
-| `github` | GitHub 仓库 | 能克隆、能读源码的项目 |
-| `video` | 视频风格参考 | 镜头、剪辑、片头 |
-| `skills` | Skills | 给 AI agent 用的技能 |
-| `design` | 设计 / 3D / Live2D 资源 | 造型、三维、Live2D |
+| `skills` | Skills | 装进编程代理里用的技能 |
+| `video` | 视频与声音 | 录屏、配音、用代理做片子 |
+| `character` | 角色与像素 | 虚拟形象、序列帧、像素画面 |
+| `tools` | 开发工具 | 代理工作台、学习路线、开源模型 |
 
 分类本身在 [`data/categories.yaml`](data/categories.yaml)。要新增一类，在那里加一块，再让条目的 `category` 对上它的 `id`。
 
 ## 加一条
 
-打开 [`data/items.yaml`](data/items.yaml)，复制任意一块，改成你的内容。只动这一个文件就够了。
+先看星标和册子的差集：
+
+```bash
+npm run stars
+```
+
+它读取 `https://api.github.com/users/Jeff185/starred`。有新星标时，读完那个仓库的 README，再往 [`data/items.yaml`](data/items.yaml) 里加一块。
 
 ```yaml
-- id: example-tool
+- id: example-repo
   title: 显示出来的名字
-  url: https://example.com/the-real-page
-  category: github
+  url: https://github.com/owner/repo
+  category: skills
   tags:
-    - 三维
-  note: 用一两句简体中文写它实际是什么。
+    - Agent
+  note: 用一两句简体中文写它实际是什么。这段会出现在预览图下面。
+  preview: assets/previews/example-repo.png
   added: 2026-12-11
-  # preview: https://example.com/image.jpg   可省略
-  # video: https://example.com/watch         可省略，主链接已是视频时不要重复
+  agent_prompt: "请参考这个仓库 https://github.com/owner/repo 。它是做什么的，适合用在什么时候，以及怎么安装或使用。按 README 写，不要编。"
 ```
 
 字段：
@@ -41,9 +47,10 @@
 - `url`：真实的 https 链接。不要编。
 - `category`：上面四个 id 之一，或你新加的分类。
 - `tags`：筛选用的词，一到四个。
-- `note`：简体中文短注，80 字以内，写它是什么，不写空话。
+- `note`：简体中文短介绍，80 字以内，显示在预览图下面。
 - `added`：收进册子的日期，`YYYY-MM-DD`。
-- `preview`：可省略。预览图的 https 地址，或仓库里 `assets/` 开头的路径。
+- `preview`：必填。仓库里 `assets/previews/` 的图，或该仓库真实的 https 预览图，例如 `https://opengraph.githubassets.com/1/owner/repo`。不要编造图片。
+- `agent_prompt`：必填。一段可以直接粘贴给自己的 AI 代理的话，写清地址、它做什么、适合什么、怎么安装或使用。内容要和该仓库 README 一致。
 - `video`：可省略。单独的视频地址。
 
 本地看效果：

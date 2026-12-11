@@ -1,18 +1,18 @@
-# 分类方案。新增分类时加一块，并让条目的 category 对上这里的 id。
+# 分类从当前星标仓库里归纳。空分类不要留。
 # name 是导航和卡片上的名字。blurb 是分类页的一句话。
-
-- id: github
-  name: GitHub 仓库
-  blurb: 能克隆、能读源码的项目。
-
-- id: video
-  name: 视频风格参考
-  blurb: 镜头、剪辑和片头的对照。
 
 - id: skills
   name: Skills
-  blurb: 给 AI agent 用的技能文件。
+  blurb: 装进编程代理里用的技能。
 
-- id: design
-  name: 设计 / 3D / Live2D 资源
-  blurb: 造型、三维和 Live2D 的工具与资料。
+- id: video
+  name: 视频与声音
+  blurb: 录屏、配音和用代理做片子的仓库。
+
+- id: character
+  name: 角色与像素
+  blurb: 虚拟形象、序列帧和像素画面。
+
+- id: tools
+  name: 开发工具
+  blurb: 代理工作台、学习路线和开源模型。

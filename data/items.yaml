@@ -1,148 +1,165 @@
-# 新增一条：复制下面任意一块，改字段，保存后重新构建。
-# id：英文短横线，全站唯一。
-# category：必须是 data/categories.yaml 里的 id。
-# note：简体中文，写这条东西实际是什么。不要编造链接、数字或评价。
-# added：YYYY-MM-DD，写你把它收进册子的日期。
-# tags：用来筛选的词，一两到四个。
-# preview：可省略。https 图片地址，或仓库里 assets/ 开头的路径。
-# video：可省略。单独的视频地址。主链接本身已是视频时不要重复填。
-
-- id: godot
-  title: Godot Engine
-  url: https://github.com/godotengine/godot
-  category: github
-  tags:
-    - 游戏
-    - 引擎
-  note: 开源的二维和三维游戏引擎，编辑器、脚本和多平台导出都在这一个仓库里。
-  added: 2026-12-11
-
-- id: threejs
-  title: Three.js
-  url: https://github.com/mrdoob/three.js
-  category: github
-  tags:
-    - 三维
-    - 网页
-  note: 用 JavaScript 在浏览器里画三维的库，文档和示例跟着源码一起公开。
-  added: 2026-12-11
-
-- id: remotion
-  title: Remotion
-  url: https://github.com/remotion-dev/remotion
-  category: github
-  tags:
-    - 视频
-    - React
-  note: 用 React 组件描述画面，再按帧渲染成视频，适合做可编程的成片。
-  added: 2026-12-11
-
-- id: art-of-the-title
-  title: Art of the Title
-  url: https://www.artofthetitle.com/
-  category: video
-  tags:
-    - 片头
-    - 参考
-  note: 片头序列档案，按电影和剧集收录标题设计，做片头时用来对照。
-  added: 2026-12-11
-
-- id: every-frame-a-painting
-  title: Every Frame a Painting
-  url: https://www.youtube.com/@everyframeapainting
-  category: video
-  tags:
-    - 剪辑
-    - 参考
-  note: 托尼·周和泰勒·拉莫斯的镜头与剪辑短片，频道已停更，成片还在。
-  added: 2026-12-11
-
-- id: shotdeck
-  title: ShotDeck
-  url: https://shotdeck.com/
-  category: video
-  tags:
-    - 剧照
-    - 参考
-  note: 可检索的电影剧照库，按景别、光线和构图找参考画面。
-  added: 2026-12-11
+# 只收录 Jeff185 在 GitHub 上标过星的公开仓库。
+# 新增一条：先跑 node scripts/sync-stars.mjs 看星标差集，读完该仓库 README 再写 note 和 agent_prompt。
+# preview 必填：assets/previews/ 里的图，或该仓库真实的 https 预览图。不要编造图片。
+# note：简体中文短介绍，放在预览图下面。
+# agent_prompt：一段可直接粘贴给自己的 AI 代理的话，写清地址、它做什么、适合什么、怎么安装或使用。
 
 - id: taste-skill
   title: Taste Skill
   url: https://github.com/Leonxlnx/taste-skill
   category: skills
-  tags:
-    - 设计
-    - Agent
-  note: 给编程代理的前端设计技能，用版式和反模板规则压住生成感。
+  tags: [设计, Agent]
+  note: 给编程代理的前端设计技能，用版式、照片和浏览器检查压住生成感。
+  preview: assets/previews/taste-skill.png
   added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/Leonxlnx/taste-skill 。它是给编程代理用的前端设计技能 Taste Skill，安装名是 design-taste-frontend，用来把页面做成有自己的版式、照片和检查，而不是套模板。适合做产品页，或用户说页面看起来像生成的时候。安装：npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend 。先读仓库里的 SKILL.md，按它的页面类型、版式和浏览器检查来做。"
 
-- id: hallmark
-  title: Hallmark
-  url: https://github.com/Nutlope/hallmark
+- id: charakuru
+  title: Charakuru
+  url: https://github.com/nanocle/Charakuru
+  category: character
+  tags: [VRM, 角色]
+  note: 用一张全身角色图做 VRM 1.0 虚拟形象，本机应用加上代理技能，分步检查。
+  preview: assets/previews/charakuru.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/nanocle/Charakuru 。它是一套从一张全身角色图制作 VRM 1.0 虚拟形象的工具，包含在本机启动、用浏览器操作的制作应用，以及给 Claude Code 或 Codex 用的生产流程技能。从 Releases 下载应用。制作分七步：代理按技能出图，用 Tripo 做三维，再组装、绑骨和设置飘动部件。Blender 由代理操作，人不需要自己进 Blender 里改。每一步做完都停下来，在应用里看结果，确认后再做下一步。"
+
+- id: sprite-gen
+  title: sprite-gen
+  url: https://github.com/aldegad/sprite-gen
+  category: character
+  tags: [精灵, Agent]
+  note: 一张静图做成游戏能用的透明序列帧或图集，同一张脸不漂，背景能去掉。
+  preview: assets/previews/sprite-gen.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/aldegad/sprite-gen 。它是 Codex 和 Claude 的技能，也是 Python 命令行：给一张角色静图，按行生成并抽出透明循环序列帧或运行时图集，锁住角色身份、去掉背景。适合做二维角色的走跑循环。命令行在仓库里建虚拟环境后执行 pip install -e . ，再看 sprite-gen --help 。技能安装见 README 的 Install as a skill。视频转循环需要 ffmpeg，以及你自己的图像生成账号，仓库里没有代付的密钥。"
+
+- id: pisper
+  title: Pisper
+  url: https://github.com/ling-kong-ran/pisper
+  category: tools
+  tags: [Agent, 工作台]
+  note: 多个编码代理一起干活的工作台，桌面、终端和手机共用一套会话。
+  preview: assets/previews/pisper.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/ling-kong-ran/pisper 。Pisper 把多个 AI 编码代理放进一个长期工作台：每个代理有自己的会话、目录和权限，侧栏能看出谁在等批准。桌面用 Tauri，终端和手机共用同一套 Node 运行时，会话存在你自己的设备上，底层是 Pi Coding Agent。适合同时开几个代理。桌面版从 Releases 下载，教程在 https://pisper.cc/guide.html 。不要把它当成托管在云上的聊天产品。"
+
+- id: pixelfx
+  title: pixelfx
+  url: https://github.com/patch-gg/pixelfx
+  category: character
+  tags: [像素, 特效]
+  note: 两百多个像素特效，每段都是小代码，能导出序列帧，并附带一个制作技能。
+  preview: assets/previews/pixelfx.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/patch-gg/pixelfx 。它是一套像素特效代码库，火焰、爆炸、天气、界面和攻击动作都是小段代码，可以在浏览器里播放、改色，或导出成序列帧给游戏引擎，另外带一个按像素画师方式写新特效的 Claude Code 技能。图库在 https://patch-gg.github.io/pixelfx/ 。适合给像素游戏加特效，或让代理按这个库的做法写新特效。先看图库里的现成效果，再读仓库里 the skill 一节。"
+
+- id: recordly
+  title: Recordly
+  url: https://github.com/webadderallorg/Recordly
+  category: video
+  tags: [录屏, 演示]
+  note: 开源录屏工具，用来做演示和产品视频，支持 macOS、Windows 和 Linux。
+  preview: assets/previews/recordly.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/webadderallorg/Recordly 。Recordly 是开源的录屏和简单剪辑工具，用来做演示、走查和产品视频，支持 macOS、Windows 和 Linux。适合要录一段干净的产品演示、又不想上重型剪辑软件的时候。从 https://github.com/webadderallorg/Recordly/releases 或 https://recordly.dev 安装。许可是 AGPL-3.0，如果要改它并对外提供服务，先读许可证。"
+
+- id: voicestudio
+  title: VoiceStudio
+  url: https://github.com/debpalash/VoiceStudio
+  category: video
+  tags: [配音, 本地]
+  note: 在本机做声音克隆、配音、听写和转写，不把声音交到云上。
+  preview: assets/previews/voicestudio.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/debpalash/VoiceStudio 。VoiceStudio 是在本机运行的语音工作室，用来做声音克隆、配音、视频译配、听写、转写和有声书，不把声音交到云上。macOS 可以用 brew install --cask debpalash/tap/voicestudio ，也可以从 Releases 下载，安装说明在 docs/install 。它需要本机语音模型，以及 GPU 或 Apple 芯片，不要假设没有模型的机器上一条命令就能出声。"
+
+- id: video-talkcraft
+  title: video-talkcraft
+  url: https://github.com/Vincentwei1021/video-talkcraft
+  category: video
+  tags: [口播, Agent]
+  note: 口播讲解视频的代理技能，按字对齐配音，用 Remotion 做动效。
+  preview: assets/previews/video-talkcraft.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/Vincentwei1021/video-talkcraft 。它是给 Claude Code 或 Codex 的口播视频技能：按字对齐配音，用动效配方和反幻灯片的镜头规则，再用 Remotion 渲染。适合做讲解型口播，不是随便生成一段成片。按 SKILL.md 执行。接到已有工程时用 bash runtime/link-runtime.sh ，不要在工程目录里另外 npm install。先做一镜给用户确认，再做其余镜头。"
+
+- id: frameronin
+  title: FrameRonin
+  url: https://github.com/systemchester/FrameRonin
+  category: character
+  tags: [序列帧, 像素]
+  note: 把视频拆成序列帧、抠图，再合成和调整 Sprite Sheet 的网页工具。
+  preview: assets/previews/frameronin.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/systemchester/FrameRonin 。FrameRonin 是像素图和序列帧工具，能把视频拆帧、处理 GIF、抠图，再合成或调整 Sprite Sheet。当前部署是纯前端，地址是 https://frame-ronin.vercel.app 。适合从一段视频或 GIF 得到游戏用的序列帧表。打开网页上传素材即可，不需要先克隆仓库才能用。"
+
+- id: video-shotcraft
+  title: video-shotcraft
+  url: https://github.com/Vincentwei1021/video-shotcraft
+  category: video
+  tags: [宣传片, Agent]
+  note: 让代理用真实页面和文案做宣传片，镜头来自动效配方，用 Remotion 渲染。
+  preview: assets/previews/video-shotcraft.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/Vincentwei1021/video-shotcraft 。它是给 Claude Code 或 Codex 的宣传片技能：代理截取真实页面，从调好的镜头配方里选，用 Remotion 按节拍做成可继续改的 MP4，不是生成一段不可编辑的视频。安装：npx skills add Vincentwei1021/video-shotcraft 。图库在 https://vincentwei1021.github.io/video-shotcraft/ 。对代理说要给某个产品做宣传片，并让它按这个仓库的 SKILL.md 做，素材必须来自真实页面和文案。"
+
+- id: auto-motion
+  title: auto-motion
+  url: https://github.com/vibe-motion/auto-motion
+  category: video
+  tags: [字幕, 动效]
+  note: 把字幕稿拆成多段竖屏动效镜头，再拼成一条成片的工作流模板。
+  preview: assets/previews/auto-motion.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/vibe-motion/auto-motion 。auto-motion 是一个工作流模板：准备 transcription.srt ，让 Codex 按 PROMPT.md 把字幕拆成多段竖屏动效镜头，逐段让 Claude Code 写单镜头动画，最后用 FFmpeg 拼成 final.mp4 。适合已经有字幕稿、要做成竖屏 motion graphics 的时候。按仓库里的 PROMPT.md 执行，不要自己另起一套分镜格式。"
+
+- id: see-through
+  title: See-through
+  url: https://github.com/shitagaki-lab/see-through
+  category: character
+  tags: [立绘, 分层]
+  note: 把一张动漫立绘拆成可分层的 2.5D，并补全被挡住的部分。
+  preview: assets/previews/see-through.png
+  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/shitagaki-lab/see-through 。See-through 是 SIGGRAPH 2026 的研究项目，把一张动漫立绘拆成有绘制顺序、并补全被挡住部分的图层，用来做成可分层的 2.5D。在线演示在 https://huggingface.co/spaces/24yearsold/see-through-demo 。本地安装见 README：建 conda 环境、安装对应的 PyTorch，再 pip install -r requirements.txt 。这是开源研究，没有官方付费服务。不要把它说成现成的 Live2D 编辑器。"
+
+- id: ian-xiaohei
+  title: Ian Xiaohei Illustrations
+  url: https://github.com/helloianneo/ian-xiaohei-illustrations
   category: skills
-  tags:
-    - 设计
-    - Agent
-  note: 给编程代理的网页设计技能，用底线和主题挡住常见的生成痕迹。
+  tags: [插画, 配图]
+  note: 给中文文章画 16:9 手绘配图的技能，默认角色是白底上的小黑。
+  preview: assets/previews/ian-xiaohei.png
   added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/helloianneo/ian-xiaohei-illustrations 。它是一个 Codex 技能，用来给中文文章画 16:9、白底、手绘的正文配图，默认角色是黑色实心、白点眼的小黑。适合知识型文章里的一个判断、流程或隐喻，不适合商业主视觉、PPT 信息图或表情包。使用时让代理先读这个仓库，抓住文章里的一个认知点再画一张图，不要把整篇文章塞进一张图。"
 
-- id: anthropic-skills
-  title: Anthropic Skills
-  url: https://github.com/anthropics/skills
+- id: vibe-motion-skills
+  title: vibe-motion skills
+  url: https://github.com/vibe-motion/skills
   category: skills
-  tags:
-    - Agent
-    - 技能
-  note: Anthropic 公开的 Agent Skills，每个技能是一个带说明的文件夹。
+  tags: [动效, Agent]
+  note: 一组动效技能，包括透视错觉、鱼眼、打字演示和尺子进度。
+  preview: assets/previews/vibe-motion-skills.png
   added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/vibe-motion/skills 。它是一组动效技能，包括日式透视错觉循环、尺子进度、Claude 打字演示、鱼眼屏摄和程序化游鱼。安装：npx skills add vibe-motion/skills ，安装时勾选要装的技能和对应的代理。适合做短循环动效或 Remotion 镜头，不是整支成片的剪辑软件。装好后按每个技能目录里的说明和示例参数来用。"
 
-- id: create-game-dialogue
-  title: create-game-dialogue
-  url: https://github.com/Jeff185/create-game-dialogue
-  category: skills
-  tags:
-    - 游戏
-    - Agent
-  note: Jeff185 公开的 Codex 技能，用来写游戏对话、立绘需求和内容检查。
+- id: developer-roadmap
+  title: Developer Roadmap
+  url: https://github.com/nilbuild/developer-roadmap
+  category: tools
+  tags: [路线图, 学习]
+  note: roadmap.sh 的路线图仓库，按前端、后端等方向整理学习路径。
+  preview: assets/previews/developer-roadmap.png
   added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/nilbuild/developer-roadmap 。它是 roadmap.sh 的社区路线图仓库，里面是前端、后端等方向的学习路线、文章和练习，网站在 https://roadmap.sh 。适合要一条按角色整理的学习路径时先看网站，而不是把仓库当框架来跑。要改内容再克隆这个仓库。路线图上的节点可以在网站里点开阅读。"
 
-- id: pixi-live2d-display
-  title: pixi-live2d-display
-  url: https://github.com/guansss/pixi-live2d-display
-  category: design
-  tags:
-    - Live2D
-    - 网页
-  note: 在 PixiJS 里显示各类 Live2D 模型的插件，网页角色常接到它。
+- id: telechat
+  title: TeleChat
+  url: https://github.com/Tele-AI/Telechat
+  category: tools
+  tags: [模型, 中文]
+  note: 中国电信开源的中文对话模型，含 1B、7B 和 12B，权重可下载。
+  preview: assets/previews/telechat.png
   added: 2026-12-11
-
-- id: cubism-web-samples
-  title: Cubism Web Samples
-  url: https://github.com/Live2D/CubismWebSamples
-  category: design
-  tags:
-    - Live2D
-    - 官方
-  note: Live2D 官方的网页示例，演示 Cubism SDK 怎样在浏览器里加载模型。
-  added: 2026-12-11
-
-- id: blender
-  title: Blender
-  url: https://github.com/blender/blender
-  category: design
-  tags:
-    - 三维
-    - 开源
-  note: Blender 官方的源码镜像，建模、动画和渲染的三维套件本体。
-  added: 2026-12-11
-
-- id: character-ip-studio
-  title: character-ip-studio
-  url: https://github.com/Jeff185/character-ip-studio
-  category: design
-  tags:
-    - 角色
-    - 设计
-  note: Jeff185 公开的仓库，从一张参考图生成角色三视图和贴纸组。
-  added: 2026-12-11
+  agent_prompt: "请参考这个仓库 https://github.com/Tele-AI/Telechat 。TeleChat 是中国电信人工智能科技有限公司开源的中文对话模型，公开了 1B、7B 和 12B 的对话权重，以及 7B、12B 的 int8 和 int4 量化版。权重在 https://huggingface.co/Tele-AI 和 ModelScope。12B 的 vLLM 推理说明在仓库的 service/vllm_inf 。适合要部署一个中文开源对话模型的时候。按仓库里的推理和微调文档做，不要编造未公开的模型尺寸。"
