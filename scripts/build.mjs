@@ -203,7 +203,7 @@ function renderSlip(item, currentTag) {
     .join("");
   return `<li class="slip" data-search="${esc(search)}">
     <a class="frame" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
-      <img src="${esc(image)}" alt="" width="1200" height="630">
+      <img src="${esc(image)}" alt="">
     </a>
     <div class="slip-body">
       <p class="slip-meta"><span class="idx">${esc(item.number)}</span><span class="slip-cat">${esc(item.categoryName)}</span><time datetime="${esc(item.added)}">${esc(item.added)}</time></p>
