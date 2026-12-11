@@ -103,6 +103,62 @@ function text(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+export function loadInspirations() {
+  const file = join(root, "data/x-inspirations.yaml");
+  const entries = yaml.load(readFileSync(file, "utf8")) || [];
+  if (Array.isArray(entries)) {
+    for (const entry of entries) {
+      if (entry && typeof entry === "object") entry.added = asDate(entry.added);
+    }
+  }
+  const errors = validateInspirations(entries);
+  if (errors.length) {
+    const error = new Error(errors.map((line) => `- ${line}`).join("\n"));
+    error.errors = errors;
+    throw error;
+  }
+  return entries
+    .slice()
+    .sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : b.number - a.number))
+    .map((entry) => ({
+      ...entry,
+      label: `No.${String(entry.number).padStart(3, "0")}`,
+    }));
+}
+
+function validateInspirations(entries) {
+  const errors = [];
+  if (!Array.isArray(entries)) {
+    errors.push("x-inspirations.yaml 需要是列表");
+    return errors;
+  }
+  const numbers = new Set();
+  for (const entry of entries) {
+    const label = entry && entry.number != null ? `No.${entry.number}` : "(无编号)";
+    if (!entry || typeof entry !== "object") {
+      errors.push("X 灵感条目必须是映射");
+      continue;
+    }
+    if (!Number.isInteger(entry.number) || entry.number < 1) errors.push(`${label} 的 number 需要是从 1 开始的整数`);
+    if (numbers.has(entry.number)) errors.push(`编号重复: ${entry.number}`);
+    numbers.add(entry.number);
+    if (!HTTP.test(entry.url || "")) errors.push(`${label} 的 url 必须是 https 链接`);
+    if (!text(entry.author)) errors.push(`${label} 缺少 author`);
+    if (!text(entry.handle)) errors.push(`${label} 缺少 handle`);
+    if (!DATE.test(entry.added || "")) errors.push(`${label} 的 added 需要 YYYY-MM-DD`);
+    if (!text(entry.image) || !String(entry.image).startsWith("assets/x/")) {
+      errors.push(`${label} 的 image 需要是 assets/x/ 里的文件`);
+    } else if (!existsSync(join(root, entry.image))) {
+      errors.push(`${label} 的图片不存在: ${entry.image}`);
+    }
+    if (!text(entry.summary)) errors.push(`${label} 缺少 summary`);
+    if (text(entry.summary) && entry.summary.length > 160) errors.push(`${label} 的 summary 超过 160 字`);
+    if (!text(entry.agent_prompt)) errors.push(`${label} 缺少 agent_prompt`);
+    if (text(entry.agent_prompt) && entry.agent_prompt.length > 1200) errors.push(`${label} 的 agent_prompt 超过 1200 字`);
+  }
+  return errors;
+}
+
 function asDate(value) {
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
     const year = value.getUTCFullYear();
