@@ -7,6 +7,7 @@ await import("./build.mjs");
 const dist = join(import.meta.dirname, "..", "dist");
 const base = process.env.BASE_PATH;
 const index = readFileSync(join(dist, "index.html"), "utf8");
+const github = readFileSync(join(dist, "github/index.html"), "utf8");
 const skills = readFileSync(join(dist, "c/skills/index.html"), "utf8");
 const css = readFileSync(join(dist, "assets/site.css"), "utf8");
 
@@ -42,23 +43,38 @@ const expect = (ok, message) => {
 };
 
 expect(index.includes('lang="zh-Hans"'), "页面语言应为简体中文");
-expect(index.includes("标过星的仓库"), "首页标题缺失");
+expect(index.includes("标过星的仓库"), "首页应写明标过星的仓库");
 expect(index.includes(`${base}/assets/site.css`), "样式路径应带上 Pages 前缀");
-expect(index.includes("复制给代理"), "缺少复制给代理的按钮");
-expect(index.includes("打开仓库"), "缺少打开仓库的按钮");
-expect(index.includes("data-prompt="), "复制按钮没有带上提示词");
-for (const title of titles) expect(index.includes(title), `首页缺少 ${title}`);
-for (const title of removed) expect(!index.includes(title), `不应再收录 ${title}`);
-expect((index.match(/class="frame"/g) || []).length === titles.length, "每条都要有预览图");
+expect(index.includes('class="switch"'), "首页缺少板块开关");
+expect(index.includes("GitHub 仓库"), "首页缺少 GitHub 仓库入口");
+expect(index.includes("X 灵感"), "首页缺少 X 灵感入口");
+expect(index.includes(`class="n">${titles.length}`), "开关上应有仓库条数");
+expect(index.includes('class="gates"'), "首页应并列出两块入口");
+expect(index.includes('class="strip '), "入口应带预览图条");
+expect(index.includes(`${base}/github/`), "首页应链到仓库板块");
+expect(github.includes("复制给代理"), "缺少复制给代理的按钮");
+expect(github.includes("打开仓库"), "缺少打开仓库的按钮");
+expect(github.includes("data-prompt="), "复制按钮没有带上提示词");
+expect(github.includes('id="q"'), "仓库页缺少搜索");
+for (const title of titles) expect(github.includes(title), `仓库页缺少 ${title}`);
+for (const title of removed) {
+  expect(!index.includes(title), `不应再收录 ${title}`);
+  expect(!github.includes(title), `不应再收录 ${title}`);
+}
+expect((github.match(/class="frame"/g) || []).length === titles.length, "每条都要有预览图");
 expect(skills.includes("Taste Skill") && !skills.includes("Recordly"), "Skills 分类页串了别的分类");
+expect(skills.includes(`${base}/github/`), "分类页的全部应回到仓库板块");
+expect(skills.includes('class="switch"'), "分类页缺少板块开关");
 expect(existsSync(join(dist, "c/video/index.html")), "缺少视频分类页");
 expect(existsSync(join(dist, "c/character/index.html")), "缺少角色分类页");
 expect(!existsSync(join(dist, "c/tools/index.html")), "空掉的开发工具分类页还应删掉");
-expect(!index.includes("开发工具"), "空分类不应再出现在导航");
+expect(!index.includes("开发工具") && !github.includes("开发工具"), "空分类不应再出现在导航");
 expect(!existsSync(join(dist, "c/github/index.html")), "旧的 GitHub 分类页还应删掉");
 expect(existsSync(join(dist, "assets/previews/taste-skill.png")), "预览图没有复制进站点");
 const xpage = readFileSync(join(dist, "x/index.html"), "utf8");
 expect(index.includes(`${base}/x/`), "首页应能进入 X 灵感");
+expect(xpage.includes('class="switch"'), "X 灵感页缺少板块开关");
+expect(!index.includes("mast-rule") && !github.includes("mast-rule") && !xpage.includes("mast-rule"), "大标题下的双线还应去掉");
 expect(xpage.includes("No.001"), "X 灵感缺少编号");
 expect(xpage.includes("No.002"), "X 灵感缺少第二条");
 expect(xpage.indexOf("No.002") < xpage.indexOf("No.001"), "同一天的新编号应排在前面");

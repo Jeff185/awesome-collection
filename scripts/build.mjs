@@ -28,10 +28,17 @@ const pages = [];
 pages.push({
   path: "/",
   file: "index.html",
-  title: "标过星的仓库",
+  title: "收藏册",
+  description: "标过星的 GitHub 仓库，和从 X 收来的做法，两块并列。",
+  section: "home",
+});
+
+pages.push({
+  path: "/github/",
+  file: "github/index.html",
+  title: "GitHub 仓库，收藏册",
   description: "只收录 Jeff185 在 GitHub 上标过星的仓库。",
-  heading: "标过星的仓库",
-  headingClass: "",
+  heading: "GitHub 仓库",
   lede: "只收录 GitHub 上标过星的项目，按类翻。",
   currentCategory: "",
   currentTag: "",
@@ -46,7 +53,6 @@ for (const category of categories) {
     title: `${category.name}，收藏册`,
     description: category.blurb,
     heading: category.name,
-    headingClass: "shelf",
     lede: category.blurb,
     currentCategory: category.id,
     currentTag: "",
@@ -62,7 +68,6 @@ for (const tag of tags) {
     title: `${tag}，收藏册`,
     description: `册子里标了${tag}的条目。`,
     heading: tag,
-    headingClass: "shelf",
     lede: "册子里标了这个词的条目。",
     currentCategory: "",
     currentTag: tag,
@@ -77,7 +82,6 @@ pages.push({
   title: "X 灵感",
   description: "从 X 上收来的做法，按编号记着。",
   heading: "X 灵感",
-  headingClass: "",
   lede: "从 X 上收来的做法，按编号记着。",
   section: "x",
   inspirations,
@@ -91,7 +95,6 @@ htmlPages.push({
     title: "没有这一页，收藏册",
     description: "这个地址不在册子里。",
     heading: "没有这一页",
-    headingClass: "shelf",
     lede: "链接可能写旧了。",
     currentCategory: "",
     currentTag: "",
@@ -142,10 +145,13 @@ function render(page) {
       return `<a href="${esc(href(`/c/${category.id}/`))}"${current}>${esc(category.name)}</a>`;
     })
     .join("");
-  const allCurrent = page.path === "/" ? ' aria-current="page"' : "";
-  const reposCurrent = page.section === "repos" ? ' aria-current="page"' : "";
-  const xCurrent = page.section === "x" ? ' aria-current="page"' : "";
-  const body = page.section === "x" ? renderX(page) : renderRepos(page, nav, allCurrent, home);
+  const allCurrent = page.path === "/github/" ? ' aria-current="page"' : "";
+  const body =
+    page.section === "home"
+      ? renderHome()
+      : page.section === "x"
+        ? `${renderMast(page)}${renderX(page)}`
+        : `${renderMast(page)}${renderRepos(page, nav, allCurrent, home)}`;
 
   return `<!DOCTYPE html>
 <html lang="zh-Hans">
@@ -171,20 +177,12 @@ function render(page) {
   <header class="top">
     <div class="wrap top-bar">
       <a class="wordmark" href="${esc(home)}">收藏册</a>
-      <nav class="sections" aria-label="板块">
-        <a href="${esc(home)}"${reposCurrent}>仓库</a>
-        <a href="${esc(href("/x/"))}"${xCurrent}>X 灵感</a>
-      </nav>
+      ${renderSwitch(page)}
       <a class="quiet" href="${repo}">查看仓库</a>
     </div>
   </header>
   <main id="main">
     <div class="wrap">
-      <header class="mast">
-        <h1${page.headingClass ? ` class="${page.headingClass}"` : ""}>${esc(page.heading)}</h1>
-        <p class="lede">${esc(page.lede)}</p>
-        <div class="mast-rule"></div>
-      </header>
       ${body}
     </div>
   </main>
@@ -204,11 +202,118 @@ function render(page) {
 `;
 }
 
+function renderSwitch(page) {
+  const reposCurrent = page.section === "repos" ? ' aria-current="page"' : "";
+  const xCurrent = page.section === "x" ? ' aria-current="page"' : "";
+  return `<nav class="switch" aria-label="板块">
+        <a href="${esc(href("/github/"))}"${reposCurrent}><span>GitHub 仓库</span><span class="n">${tagged.length}</span></a>
+        <a href="${esc(href("/x/"))}"${xCurrent}><span>X 灵感</span><span class="n">${inspirations.length}</span></a>
+      </nav>`;
+}
+
+function renderMast(page) {
+  return `<header class="mast">
+        <h1>${esc(page.heading)}</h1>
+        <p class="lede">${esc(page.lede)}</p>
+      </header>`;
+}
+
+function newestRepos() {
+  return tagged
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => (a.item.added < b.item.added ? 1 : a.item.added > b.item.added ? -1 : b.index - a.index))
+    .map((row) => row.item);
+}
+
+function renderHome() {
+  const repos = newestRepos();
+  const repoGate = renderGate({
+    href: href("/github/"),
+    title: "GitHub 仓库",
+    count: tagged.length,
+    lede: "只收录标过星的仓库，按类翻。",
+    strip: "strip-banners",
+    images: repos.slice(0, 3).map((item) => imageSrc(item.preview)),
+  });
+  const xGate = renderGate({
+    href: href("/x/"),
+    title: "X 灵感",
+    count: inspirations.length,
+    lede: "从 X 上收来的做法，按编号记着。",
+    strip: "strip-stills",
+    images: inspirations.slice(0, 3).map((entry) => imageSrc(entry.image)),
+  });
+  const recent = [
+    ...inspirations.slice(0, 2).map((entry) => ({
+      kind: "X 灵感",
+      title: entry.label,
+      note: entry.summary,
+      url: entry.url,
+      image: imageSrc(entry.image),
+      added: entry.added,
+    })),
+    ...repos.slice(0, 2).map((item) => ({
+      kind: "GitHub 仓库",
+      title: item.title,
+      note: item.note,
+      url: item.url,
+      image: imageSrc(item.preview),
+      added: item.added,
+    })),
+  ];
+  const recentHtml = recent
+    .map(
+      (item) => `<li>
+        <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+          <img src="${esc(item.image)}" alt="">
+          <span class="recent-copy">
+            <span class="recent-kind">${esc(item.kind)}</span>
+            <span class="recent-name">${esc(item.title)}</span>
+            <span class="recent-note">${esc(item.note)}</span>
+          </span>
+          <time datetime="${esc(item.added)}">${esc(item.added)}</time>
+        </a>
+      </li>`,
+    )
+    .join("");
+  return `<header class="home-mast">
+        <h1>收藏册</h1>
+        <p class="lede">两块并列：标过星的仓库，和从 X 收来的做法。</p>
+      </header>
+      <div class="gates">
+        ${repoGate}
+        ${xGate}
+      </div>
+      <section class="recent" aria-labelledby="recent-title">
+        <h2 id="recent-title">最近收进</h2>
+        <ul class="recent-list">${recentHtml}</ul>
+      </section>`;
+}
+
+function renderGate(gate) {
+  const thumbs = gate.images
+    .map((src) => `<span class="thumb"><img src="${esc(src)}" alt=""></span>`)
+    .join("");
+  return `<a class="gate" href="${esc(gate.href)}">
+        <div class="gate-head">
+          <h2>${esc(gate.title)}</h2>
+          <p class="gate-count">${gate.count}</p>
+        </div>
+        <p class="gate-lede">${esc(gate.lede)}</p>
+        <div class="strip ${gate.strip}">${thumbs}</div>
+        <span class="gate-go">进入这一块</span>
+      </a>`;
+}
+
+function imageSrc(path) {
+  return String(path).startsWith("assets/") ? href(`/${path}`) : path;
+}
+
 function renderRepos(page, nav, allCurrent, home) {
-  if (page.missing) return `<p class="empty"><a href="${esc(home)}">回到册子</a></p>`;
+  if (page.missing) return `<p class="empty"><a href="${esc(home)}">回到首页</a></p>`;
   const slips = page.entries.map((item) => renderSlip(item, page.currentTag)).join("");
   return `<nav class="cats" aria-label="分类">
-        <a href="${esc(home)}"${allCurrent}>全部</a>
+        <a href="${esc(href("/github/"))}"${allCurrent}>全部</a>
         ${nav}
       </nav>
       <form class="find" role="search" method="get" action="${esc(page.path === "/" ? home : href(page.path))}">
