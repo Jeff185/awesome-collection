@@ -14,16 +14,6 @@
   added: 2026-12-11
   agent_prompt: "请参考这个仓库 https://github.com/Leonxlnx/taste-skill 。它是给编程代理用的前端设计技能 Taste Skill，安装名是 design-taste-frontend，用来把页面做成有自己的版式、照片和检查，而不是套模板。适合做产品页，或用户说页面看起来像生成的时候。安装：npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend 。先读仓库里的 SKILL.md，按它的页面类型、版式和浏览器检查来做。"
 
-- id: charakuru
-  title: Charakuru
-  url: https://github.com/nanocle/Charakuru
-  category: character
-  tags: [VRM, 角色]
-  note: 用一张全身角色图做 VRM 1.0 虚拟形象，本机应用加上代理技能，分步检查。
-  preview: assets/previews/charakuru.png
-  added: 2026-12-11
-  agent_prompt: "请参考这个仓库 https://github.com/nanocle/Charakuru 。它是一套从一张全身角色图制作 VRM 1.0 虚拟形象的工具，包含在本机启动、用浏览器操作的制作应用，以及给 Claude Code 或 Codex 用的生产流程技能。从 Releases 下载应用。制作分七步：代理按技能出图，用 Tripo 做三维，再组装、绑骨和设置飘动部件。Blender 由代理操作，人不需要自己进 Blender 里改。每一步做完都停下来，在应用里看结果，确认后再做下一步。"
-
 - id: sprite-gen
   title: sprite-gen
   url: https://github.com/aldegad/sprite-gen
@@ -33,16 +23,6 @@
   preview: assets/previews/sprite-gen.png
   added: 2026-12-11
   agent_prompt: "请参考这个仓库 https://github.com/aldegad/sprite-gen 。它是 Codex 和 Claude 的技能，也是 Python 命令行：给一张角色静图，按行生成并抽出透明循环序列帧或运行时图集，锁住角色身份、去掉背景。适合做二维角色的走跑循环。命令行在仓库里建虚拟环境后执行 pip install -e . ，再看 sprite-gen --help 。技能安装见 README 的 Install as a skill。视频转循环需要 ffmpeg，以及你自己的图像生成账号，仓库里没有代付的密钥。"
-
-- id: pisper
-  title: Pisper
-  url: https://github.com/ling-kong-ran/pisper
-  category: tools
-  tags: [Agent, 工作台]
-  note: 多个编码代理一起干活的工作台，桌面、终端和手机共用一套会话。
-  preview: assets/previews/pisper.png
-  added: 2026-12-11
-  agent_prompt: "请参考这个仓库 https://github.com/ling-kong-ran/pisper 。Pisper 把多个 AI 编码代理放进一个长期工作台：每个代理有自己的会话、目录和权限，侧栏能看出谁在等批准。桌面用 Tauri，终端和手机共用同一套 Node 运行时，会话存在你自己的设备上，底层是 Pi Coding Agent。适合同时开几个代理。桌面版从 Releases 下载，教程在 https://pisper.cc/guide.html 。不要把它当成托管在云上的聊天产品。"
 
 - id: pixelfx
   title: pixelfx
@@ -84,16 +64,6 @@
   added: 2026-12-11
   agent_prompt: "请参考这个仓库 https://github.com/Vincentwei1021/video-talkcraft 。它是给 Claude Code 或 Codex 的口播视频技能：按字对齐配音，用动效配方和反幻灯片的镜头规则，再用 Remotion 渲染。适合做讲解型口播，不是随便生成一段成片。按 SKILL.md 执行。接到已有工程时用 bash runtime/link-runtime.sh ，不要在工程目录里另外 npm install。先做一镜给用户确认，再做其余镜头。"
 
-- id: frameronin
-  title: FrameRonin
-  url: https://github.com/systemchester/FrameRonin
-  category: character
-  tags: [序列帧, 像素]
-  note: 把视频拆成序列帧、抠图，再合成和调整 Sprite Sheet 的网页工具。
-  preview: assets/previews/frameronin.png
-  added: 2026-12-11
-  agent_prompt: "请参考这个仓库 https://github.com/systemchester/FrameRonin 。FrameRonin 是像素图和序列帧工具，能把视频拆帧、处理 GIF、抠图，再合成或调整 Sprite Sheet。当前部署是纯前端，地址是 https://frame-ronin.vercel.app 。适合从一段视频或 GIF 得到游戏用的序列帧表。打开网页上传素材即可，不需要先克隆仓库才能用。"
-
 - id: video-shotcraft
   title: video-shotcraft
   url: https://github.com/Vincentwei1021/video-shotcraft
@@ -114,16 +84,6 @@
   added: 2026-12-11
   agent_prompt: "请参考这个仓库 https://github.com/vibe-motion/auto-motion 。auto-motion 是一个工作流模板：准备 transcription.srt ，让 Codex 按 PROMPT.md 把字幕拆成多段竖屏动效镜头，逐段让 Claude Code 写单镜头动画，最后用 FFmpeg 拼成 final.mp4 。适合已经有字幕稿、要做成竖屏 motion graphics 的时候。按仓库里的 PROMPT.md 执行，不要自己另起一套分镜格式。"
 
-- id: see-through
-  title: See-through
-  url: https://github.com/shitagaki-lab/see-through
-  category: character
-  tags: [立绘, 分层]
-  note: 把一张动漫立绘拆成可分层的 2.5D，并补全被挡住的部分。
-  preview: assets/previews/see-through.png
-  added: 2026-12-11
-  agent_prompt: "请参考这个仓库 https://github.com/shitagaki-lab/see-through 。See-through 是 SIGGRAPH 2026 的研究项目，把一张动漫立绘拆成有绘制顺序、并补全被挡住部分的图层，用来做成可分层的 2.5D。在线演示在 https://huggingface.co/spaces/24yearsold/see-through-demo 。本地安装见 README：建 conda 环境、安装对应的 PyTorch，再 pip install -r requirements.txt 。这是开源研究，没有官方付费服务。不要把它说成现成的 Live2D 编辑器。"
-
 - id: ian-xiaohei
   title: Ian Xiaohei Illustrations
   url: https://github.com/helloianneo/ian-xiaohei-illustrations
@@ -143,23 +103,3 @@
   preview: assets/previews/vibe-motion-skills.png
   added: 2026-12-11
   agent_prompt: "请参考这个仓库 https://github.com/vibe-motion/skills 。它是一组动效技能，包括日式透视错觉循环、尺子进度、Claude 打字演示、鱼眼屏摄和程序化游鱼。安装：npx skills add vibe-motion/skills ，安装时勾选要装的技能和对应的代理。适合做短循环动效或 Remotion 镜头，不是整支成片的剪辑软件。装好后按每个技能目录里的说明和示例参数来用。"
-
-- id: developer-roadmap
-  title: Developer Roadmap
-  url: https://github.com/nilbuild/developer-roadmap
-  category: tools
-  tags: [路线图, 学习]
-  note: roadmap.sh 的路线图仓库，按前端、后端等方向整理学习路径。
-  preview: assets/previews/developer-roadmap.png
-  added: 2026-12-11
-  agent_prompt: "请参考这个仓库 https://github.com/nilbuild/developer-roadmap 。它是 roadmap.sh 的社区路线图仓库，里面是前端、后端等方向的学习路线、文章和练习，网站在 https://roadmap.sh 。适合要一条按角色整理的学习路径时先看网站，而不是把仓库当框架来跑。要改内容再克隆这个仓库。路线图上的节点可以在网站里点开阅读。"
-
-- id: telechat
-  title: TeleChat
-  url: https://github.com/Tele-AI/Telechat
-  category: tools
-  tags: [模型, 中文]
-  note: 中国电信开源的中文对话模型，含 1B、7B 和 12B，权重可下载。
-  preview: assets/previews/telechat.png
-  added: 2026-12-11
-  agent_prompt: "请参考这个仓库 https://github.com/Tele-AI/Telechat 。TeleChat 是中国电信人工智能科技有限公司开源的中文对话模型，公开了 1B、7B 和 12B 的对话权重，以及 7B、12B 的 int8 和 int4 量化版。权重在 https://huggingface.co/Tele-AI 和 ModelScope。12B 的 vLLM 推理说明在仓库的 service/vllm_inf 。适合要部署一个中文开源对话模型的时候。按仓库里的推理和微调文档做，不要编造未公开的模型尺寸。"
