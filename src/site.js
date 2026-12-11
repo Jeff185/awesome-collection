@@ -44,3 +44,26 @@ if (input && count && empty && clear) {
     input.focus();
   });
 }
+
+for (const button of document.querySelectorAll(".btn-copy")) {
+  button.addEventListener("click", async () => {
+    const text = button.getAttribute("data-prompt") || "";
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    const previous = button.textContent;
+    button.textContent = "已复制";
+    button.dataset.copied = "true";
+    window.setTimeout(() => {
+      button.textContent = previous;
+      delete button.dataset.copied;
+    }, 1600);
+  });
+}

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
@@ -71,9 +71,17 @@ export function validate(categories, items) {
     }
     if (!text(item.note)) errors.push(`${label} 缺少 note`);
     if (text(item.note) && item.note.length > 80) errors.push(`${label} 的 note 超过 80 字，卡片会撑得不齐`);
+    if (!text(item.agent_prompt)) errors.push(`${label} 缺少 agent_prompt`);
+    if (text(item.agent_prompt) && item.agent_prompt.length > 900) {
+      errors.push(`${label} 的 agent_prompt 超过 900 字`);
+    }
     if (!DATE.test(item.added || "")) errors.push(`${label} 的 added 需要 YYYY-MM-DD`);
-    if (item.preview != null && item.preview !== "" && !HTTP.test(item.preview) && !String(item.preview).startsWith("assets/")) {
+    if (!text(item.preview)) errors.push(`${label} 缺少 preview`);
+    if (text(item.preview) && !HTTP.test(item.preview) && !String(item.preview).startsWith("assets/")) {
       errors.push(`${label} 的 preview 需要 https 链接，或 assets/ 开头的仓库路径`);
+    }
+    if (text(item.preview) && String(item.preview).startsWith("assets/") && !existsSync(join(root, item.preview))) {
+      errors.push(`${label} 的预览图不存在: ${item.preview}`);
     }
     if (item.video != null && item.video !== "" && !HTTP.test(item.video)) {
       errors.push(`${label} 的 video 必须是 https 链接`);

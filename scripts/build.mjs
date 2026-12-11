@@ -27,11 +27,11 @@ const pages = [];
 pages.push({
   path: "/",
   file: "index.html",
-  title: "工作台上的册子",
-  description: "仓库、风格参考、技能和三维资料，按类收在一册里。",
-  heading: "工作台上的册子",
+  title: "标过星的仓库",
+  description: "只收录 Jeff185 在 GitHub 上标过星的仓库。",
+  heading: "标过星的仓库",
   headingClass: "",
-  lede: "仓库、风格参考、技能和三维资料，按类收着。",
+  lede: "只收录 GitHub 上标过星的项目，按类翻。",
   currentCategory: "",
   currentTag: "",
   entries: tagged,
@@ -192,13 +192,9 @@ function render(page) {
 }
 
 function renderSlip(item, currentTag) {
-  const search = [item.title, item.note, item.number, ...item.tags].join(" ").toLowerCase();
-  const preview = item.preview
-    ? `<img class="preview" src="${esc(item.preview.startsWith("assets/") ? href(`/${item.preview}`) : item.preview)}" alt="" width="1200" height="675">`
-    : "";
-  const video = item.video
-    ? `<p class="video-row"><a href="${esc(item.video)}" target="_blank" rel="noopener noreferrer">看视频</a></p>`
-    : "";
+  const prompt = String(item.agent_prompt || "").replace(/\s+/g, " ").trim();
+  const search = [item.title, item.note, prompt, item.number, ...item.tags].join(" ").toLowerCase();
+  const image = item.preview.startsWith("assets/") ? href(`/${item.preview}`) : item.preview;
   const tagsHtml = item.tags
     .map((tag) => {
       const current = tag === currentTag ? ' aria-current="page"' : "";
@@ -206,15 +202,19 @@ function renderSlip(item, currentTag) {
     })
     .join("");
   return `<li class="slip" data-search="${esc(search)}">
-    <a class="slip-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
-      ${preview}
-      <span class="idx">${esc(item.number)}</span>
-      <span class="slip-meta"><span class="slip-cat">${esc(item.categoryName)}</span><time datetime="${esc(item.added)}">${esc(item.added)}</time></span>
-      <h2>${esc(item.title)}<span class="sr">，在新标签页打开</span></h2>
-      <p>${esc(item.note)}</p>
+    <a class="frame" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+      <img src="${esc(image)}" alt="" width="1200" height="630">
     </a>
-    ${video}
-    <ul class="tags">${tagsHtml}</ul>
+    <div class="slip-body">
+      <p class="slip-meta"><span class="idx">${esc(item.number)}</span><span class="slip-cat">${esc(item.categoryName)}</span><time datetime="${esc(item.added)}">${esc(item.added)}</time></p>
+      <h2><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.title)}<span class="sr">，在新标签页打开</span></a></h2>
+      <p class="intro">${esc(item.note)}</p>
+      <ul class="tags">${tagsHtml}</ul>
+      <div class="actions">
+        <a class="btn btn-open" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">打开仓库</a>
+        <button type="button" class="btn btn-copy" data-prompt="${esc(prompt)}">复制给代理</button>
+      </div>
+    </div>
   </li>`;
 }
 
