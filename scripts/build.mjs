@@ -1,0 +1,284 @@
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadData } from "./data.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(root, "dist");
+const base = (process.env.BASE_PATH || "").replace(/\/$/, "");
+const site = "https://jeff185.github.io/awesome-collection";
+const repo = "https://github.com/Jeff185/awesome-collection";
+const fontAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+const { categories, items } = loadData();
+const categoryById = new Map(categories.map((category) => [category.id, category]));
+const tagged = items.map((item) => ({
+  ...item,
+  categoryName: categoryById.get(item.category).name,
+}));
+const tags = [...new Set(tagged.flatMap((item) => item.tags))];
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
+
+const pages = [];
+
+pages.push({
+  path: "/",
+  file: "index.html",
+  title: "工作台上的册子",
+  description: "仓库、风格参考、技能和三维资料，按类收在一册里。",
+  heading: "工作台上的册子",
+  headingClass: "",
+  lede: "仓库、风格参考、技能和三维资料，按类收着。",
+  currentCategory: "",
+  currentTag: "",
+  entries: tagged,
+});
+
+for (const category of categories) {
+  pages.push({
+    path: `/c/${category.id}/`,
+    file: `c/${category.id}/index.html`,
+    title: `${category.name}，收藏册`,
+    description: category.blurb,
+    heading: category.name,
+    headingClass: "shelf",
+    lede: category.blurb,
+    currentCategory: category.id,
+    currentTag: "",
+    entries: tagged.filter((item) => item.category === category.id),
+  });
+}
+
+for (const tag of tags) {
+  pages.push({
+    path: `/t/${encodeURIComponent(tag)}/`,
+    file: `t/${tag}/index.html`,
+    title: `${tag}，收藏册`,
+    description: `册子里标了${tag}的条目。`,
+    heading: tag,
+    headingClass: "shelf",
+    lede: "册子里标了这个词的条目。",
+    currentCategory: "",
+    currentTag: tag,
+    entries: tagged.filter((item) => item.tags.includes(tag)),
+  });
+}
+
+const htmlPages = pages.map((page) => ({ ...page, html: render(page) }));
+htmlPages.push({
+  file: "404.html",
+  html: render({
+    path: "/404.html",
+    title: "没有这一页，收藏册",
+    description: "这个地址不在册子里。",
+    heading: "没有这一页",
+    headingClass: "shelf",
+    lede: "链接可能写旧了。",
+    currentCategory: "",
+    currentTag: "",
+    entries: [],
+    missing: true,
+  }),
+});
+
+const charset = unique(htmlPages.map((page) => page.html).join("") + readFileSync(join(root, "src/site.js"), "utf8"));
+await writeFonts(charset);
+
+for (const page of htmlPages) {
+  const file = join(dist, page.file);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, page.html);
+}
+
+copyFileSync(join(root, "src/site.css"), join(dist, "assets/site.css"));
+copyFileSync(join(root, "src/site.js"), join(dist, "assets/site.js"));
+copyFileSync(join(root, "src/favicon.svg"), join(dist, "favicon.svg"));
+writeFileSync(join(dist, ".nojekyll"), "");
+
+for (const item of tagged) {
+  if (!item.preview.startsWith("assets/")) continue;
+  const from = join(root, item.preview);
+  if (!existsSync(from)) throw new Error(`${item.id} 的 preview 文件不存在: ${item.preview}`);
+  const dest = join(dist, item.preview);
+  mkdirSync(dirname(dest), { recursive: true });
+  copyFileSync(from, dest);
+}
+
+console.log(`已生成 ${htmlPages.length} 个页面，${tagged.length} 条，字体子集 ${[...charset].length} 个字符。`);
+
+function render(page) {
+  const css = href("/assets/site.css");
+  const js = href("/assets/site.js");
+  const home = href("/");
+  const canonical = page.path === "/" ? `${site}/` : `${site}${page.path}`;
+  const nav = categories
+    .map((category) => {
+      const current = category.id === page.currentCategory ? ' aria-current="page"' : "";
+      return `<a href="${esc(href(`/c/${category.id}/`))}"${current}>${esc(category.name)}</a>`;
+    })
+    .join("");
+  const allCurrent = page.path === "/" ? ' aria-current="page"' : "";
+  const slips = page.entries.map((item) => renderSlip(item, page.currentTag)).join("");
+  const finder = page.missing
+    ? `<p class="empty"><a href="${esc(home)}">回到册子</a></p>`
+    : `<form class="find" role="search" method="get" action="${esc(page.path === "/" ? home : href(page.path))}">
+        <label for="q">搜索</label>
+        <input id="q" name="q" type="search" placeholder="标题、备注或标签" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="clear" hidden>清除筛选</button>
+      </form>
+      <p class="count" role="status" aria-live="polite"><span data-count>${page.entries.length}</span> <span class="unit">条</span></p>
+      <p id="empty" class="empty" hidden>没有对上的条目。</p>
+      <ul class="slips">${slips}</ul>
+      <noscript><p class="noscript">分类和标签可以直接打开。搜索需要脚本。</p></noscript>`;
+
+  return `<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(page.title)}</title>
+  <meta name="description" content="${esc(page.description)}">
+  <link rel="canonical" href="${esc(canonical)}">
+  <meta name="theme-color" content="#eaf1f6">
+  <meta property="og:title" content="${esc(page.title)}">
+  <meta property="og:description" content="${esc(page.description)}">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <link rel="icon" href="${esc(href("/favicon.svg"))}" type="image/svg+xml">
+  <link rel="preload" href="${esc(href("/assets/fonts/noto-serif-sc-700.woff2"))}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${esc(href("/assets/fonts/noto-sans-sc-400.woff2"))}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${esc(css)}">
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="top">
+    <div class="wrap top-bar">
+      <a class="wordmark" href="${esc(home)}">收藏册</a>
+      <a class="quiet" href="${repo}">查看仓库</a>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <header class="mast">
+        <h1${page.headingClass ? ` class="${page.headingClass}"` : ""}>${esc(page.heading)}</h1>
+        <p class="lede">${esc(page.lede)}</p>
+        <div class="mast-rule"></div>
+      </header>
+      <nav class="cats" aria-label="分类">
+        <a href="${esc(home)}"${allCurrent}>全部</a>
+        ${nav}
+      </nav>
+      ${finder}
+    </div>
+  </main>
+  <footer class="colophon">
+    <div class="wrap">
+      <p>条目写在 data/items.yaml 里。改完推到 main，Actions 会把它发布到 Pages。</p>
+      <p class="foot-links">
+        <a href="${repo}">查看仓库</a>
+        <a href="${esc(home)}">回到首页</a>
+        <a href="${repo}/blob/main/LICENSE">MIT 许可</a>
+      </p>
+    </div>
+  </footer>
+  <script src="${esc(js)}" defer></script>
+</body>
+</html>
+`;
+}
+
+function renderSlip(item, currentTag) {
+  const search = [item.title, item.note, item.number, ...item.tags].join(" ").toLowerCase();
+  const preview = item.preview
+    ? `<img class="preview" src="${esc(item.preview.startsWith("assets/") ? href(`/${item.preview}`) : item.preview)}" alt="" width="1200" height="675">`
+    : "";
+  const video = item.video
+    ? `<p class="video-row"><a href="${esc(item.video)}" target="_blank" rel="noopener noreferrer">看视频</a></p>`
+    : "";
+  const tagsHtml = item.tags
+    .map((tag) => {
+      const current = tag === currentTag ? ' aria-current="page"' : "";
+      return `<li><a class="tag" href="${esc(href(`/t/${encodeURIComponent(tag)}/`))}"${current}>${esc(tag)}</a></li>`;
+    })
+    .join("");
+  return `<li class="slip" data-search="${esc(search)}">
+    <a class="slip-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+      ${preview}
+      <span class="idx">${esc(item.number)}</span>
+      <span class="slip-meta"><span class="slip-cat">${esc(item.categoryName)}</span><time datetime="${esc(item.added)}">${esc(item.added)}</time></span>
+      <h2>${esc(item.title)}<span class="sr">，在新标签页打开</span></h2>
+      <p>${esc(item.note)}</p>
+    </a>
+    ${video}
+    <ul class="tags">${tagsHtml}</ul>
+  </li>`;
+}
+
+function href(path) {
+  return `${base}${path}`;
+}
+
+function esc(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function unique(text) {
+  return [...new Set(text)].sort().join("");
+}
+
+async function writeFonts(text) {
+  const fontsDir = join(dist, "assets/fonts");
+  mkdirSync(fontsDir, { recursive: true });
+  const jobs = [
+    ["Fragment Mono", "400", "0123456789-", "fragment-mono-400.woff2"],
+    ["Noto Sans SC", "400", text, "noto-sans-sc-400.woff2"],
+    ["Noto Serif SC", "700", text, "noto-serif-sc-700.woff2"],
+  ];
+  for (const [family, weight, sample, name] of jobs) {
+    const file = await cachedFont(family, weight, sample, name);
+    copyFileSync(file, join(fontsDir, name));
+    const size = statSync(file).size;
+    console.log(`${name} ${(size / 1024).toFixed(0)} KB`);
+  }
+}
+
+async function cachedFont(family, weight, sample, name) {
+  const cacheDir = join(root, ".cache/fonts");
+  mkdirSync(cacheDir, { recursive: true });
+  const hash = createHash("sha256").update(`${family}|${weight}|${sample}`).digest("hex").slice(0, 20);
+  const cached = join(cacheDir, `${name}.${hash}.woff2`);
+  if (existsSync(cached) && statSync(cached).size > 500) return cached;
+
+  const familyParam = family.replaceAll(" ", "+");
+  const cssUrl = `https://fonts.googleapis.com/css2?family=${familyParam}:wght@${weight}&text=${encodeURIComponent(sample)}&display=swap`;
+  if (cssUrl.length > 12000) throw new Error(`${family} 的字符太多，字体请求过长`);
+  try {
+    const cssResponse = await fetch(cssUrl, { headers: { "User-Agent": fontAgent } });
+    if (!cssResponse.ok) throw new Error(`字体 CSS 失败 ${cssResponse.status} ${family}`);
+    const css = await cssResponse.text();
+    const match = css.match(/url\((https:[^)]+)\)/);
+    if (!match) throw new Error(`没有解析到 ${family} 的字体地址`);
+    const fontResponse = await fetch(match[1], { headers: { "User-Agent": fontAgent } });
+    if (!fontResponse.ok) throw new Error(`字体文件失败 ${fontResponse.status} ${family}`);
+    const bytes = Buffer.from(await fontResponse.arrayBuffer());
+    if (bytes.length < 500 || bytes.length > 2_000_000) {
+      throw new Error(`${family} 字体大小异常: ${bytes.length} 字节`);
+    }
+    writeFileSync(cached, bytes);
+    return cached;
+  } catch (error) {
+    const fallback = join(root, "src/fonts", name);
+    if (!existsSync(fallback)) throw error;
+    console.warn(`字体下载失败，改用仓库里的 ${name}：${error.message}`);
+    return fallback;
+  }
+}

@@ -1,0 +1,106 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import yaml from "js-yaml";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const HTTP = /^https:\/\/\S+$/;
+
+export function loadData() {
+  const categories = yaml.load(readFileSync(join(root, "data/categories.yaml"), "utf8"));
+  const items = yaml.load(readFileSync(join(root, "data/items.yaml"), "utf8"));
+  if (Array.isArray(items)) {
+    for (const item of items) {
+      if (item && typeof item === "object") item.added = asDate(item.added);
+    }
+  }
+  const errors = validate(categories, items);
+  if (errors.length) {
+    const error = new Error(errors.map((line) => `- ${line}`).join("\n"));
+    error.errors = errors;
+    throw error;
+  }
+  return { categories, items: numberItems(items) };
+}
+
+export function validate(categories, items) {
+  const errors = [];
+  if (!Array.isArray(categories) || categories.length === 0) {
+    errors.push("categories.yaml 需要至少一个分类");
+    return errors;
+  }
+  if (!Array.isArray(items) || items.length === 0) {
+    errors.push("items.yaml 需要至少一条");
+    return errors;
+  }
+
+  const categoryIds = new Set();
+  for (const category of categories) {
+    if (!category || typeof category !== "object") {
+      errors.push("分类必须是映射");
+      continue;
+    }
+    if (!ID.test(category.id || "")) errors.push(`分类 id 不合法: ${category.id}`);
+    if (categoryIds.has(category.id)) errors.push(`分类 id 重复: ${category.id}`);
+    categoryIds.add(category.id);
+    if (!text(category.name)) errors.push(`分类 ${category.id} 缺少 name`);
+    if (!text(category.blurb)) errors.push(`分类 ${category.id} 缺少 blurb`);
+  }
+
+  const itemIds = new Set();
+  const urls = new Set();
+  for (const item of items) {
+    const label = item && item.id ? item.id : "(无 id)";
+    if (!item || typeof item !== "object") {
+      errors.push("条目必须是映射");
+      continue;
+    }
+    if (!ID.test(item.id || "")) errors.push(`条目 id 不合法: ${label}`);
+    if (itemIds.has(item.id)) errors.push(`条目 id 重复: ${item.id}`);
+    itemIds.add(item.id);
+    if (!text(item.title)) errors.push(`${label} 缺少 title`);
+    if (!HTTP.test(item.url || "")) errors.push(`${label} 的 url 必须是 https 链接`);
+    if (urls.has(item.url)) errors.push(`${label} 的 url 与另一条重复`);
+    urls.add(item.url);
+    if (!categoryIds.has(item.category)) errors.push(`${label} 的 category 不在分类表里: ${item.category}`);
+    if (!Array.isArray(item.tags) || item.tags.length === 0 || item.tags.some((tag) => !text(tag))) {
+      errors.push(`${label} 的 tags 至少要有一个词`);
+    }
+    if (!text(item.note)) errors.push(`${label} 缺少 note`);
+    if (text(item.note) && item.note.length > 80) errors.push(`${label} 的 note 超过 80 字，卡片会撑得不齐`);
+    if (!DATE.test(item.added || "")) errors.push(`${label} 的 added 需要 YYYY-MM-DD`);
+    if (item.preview != null && item.preview !== "" && !HTTP.test(item.preview) && !String(item.preview).startsWith("assets/")) {
+      errors.push(`${label} 的 preview 需要 https 链接，或 assets/ 开头的仓库路径`);
+    }
+    if (item.video != null && item.video !== "" && !HTTP.test(item.video)) {
+      errors.push(`${label} 的 video 必须是 https 链接`);
+    }
+  }
+  return errors;
+}
+
+function numberItems(items) {
+  return items.map((item, index) => ({
+    ...item,
+    preview: item.preview || "",
+    video: item.video || "",
+    number: String(index + 1).padStart(2, "0"),
+  }));
+}
+
+function text(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function asDate(value) {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    const year = value.getUTCFullYear();
+    const month = String(value.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(value.getUTCDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+  return value;
+}

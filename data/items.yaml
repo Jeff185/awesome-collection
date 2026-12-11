@@ -1,0 +1,148 @@
+# 新增一条：复制下面任意一块，改字段，保存后重新构建。
+# id：英文短横线，全站唯一。
+# category：必须是 data/categories.yaml 里的 id。
+# note：简体中文，写这条东西实际是什么。不要编造链接、数字或评价。
+# added：YYYY-MM-DD，写你把它收进册子的日期。
+# tags：用来筛选的词，一两到四个。
+# preview：可省略。https 图片地址，或仓库里 assets/ 开头的路径。
+# video：可省略。单独的视频地址。主链接本身已是视频时不要重复填。
+
+- id: godot
+  title: Godot Engine
+  url: https://github.com/godotengine/godot
+  category: github
+  tags:
+    - 游戏
+    - 引擎
+  note: 开源的二维和三维游戏引擎，编辑器、脚本和多平台导出都在这一个仓库里。
+  added: 2026-12-11
+
+- id: threejs
+  title: Three.js
+  url: https://github.com/mrdoob/three.js
+  category: github
+  tags:
+    - 三维
+    - 网页
+  note: 用 JavaScript 在浏览器里画三维的库，文档和示例跟着源码一起公开。
+  added: 2026-12-11
+
+- id: remotion
+  title: Remotion
+  url: https://github.com/remotion-dev/remotion
+  category: github
+  tags:
+    - 视频
+    - React
+  note: 用 React 组件描述画面，再按帧渲染成视频，适合做可编程的成片。
+  added: 2026-12-11
+
+- id: art-of-the-title
+  title: Art of the Title
+  url: https://www.artofthetitle.com/
+  category: video
+  tags:
+    - 片头
+    - 参考
+  note: 片头序列档案，按电影和剧集收录标题设计，做片头时用来对照。
+  added: 2026-12-11
+
+- id: every-frame-a-painting
+  title: Every Frame a Painting
+  url: https://www.youtube.com/@everyframeapainting
+  category: video
+  tags:
+    - 剪辑
+    - 参考
+  note: 托尼·周和泰勒·拉莫斯的镜头与剪辑短片，频道已停更，成片还在。
+  added: 2026-12-11
+
+- id: shotdeck
+  title: ShotDeck
+  url: https://shotdeck.com/
+  category: video
+  tags:
+    - 剧照
+    - 参考
+  note: 可检索的电影剧照库，按景别、光线和构图找参考画面。
+  added: 2026-12-11
+
+- id: taste-skill
+  title: Taste Skill
+  url: https://github.com/Leonxlnx/taste-skill
+  category: skills
+  tags:
+    - 设计
+    - Agent
+  note: 给编程代理的前端设计技能，用版式和反模板规则压住生成感。
+  added: 2026-12-11
+
+- id: hallmark
+  title: Hallmark
+  url: https://github.com/Nutlope/hallmark
+  category: skills
+  tags:
+    - 设计
+    - Agent
+  note: 给编程代理的网页设计技能，用底线和主题挡住常见的生成痕迹。
+  added: 2026-12-11
+
+- id: anthropic-skills
+  title: Anthropic Skills
+  url: https://github.com/anthropics/skills
+  category: skills
+  tags:
+    - Agent
+    - 技能
+  note: Anthropic 公开的 Agent Skills，每个技能是一个带说明的文件夹。
+  added: 2026-12-11
+
+- id: create-game-dialogue
+  title: create-game-dialogue
+  url: https://github.com/Jeff185/create-game-dialogue
+  category: skills
+  tags:
+    - 游戏
+    - Agent
+  note: Jeff185 公开的 Codex 技能，用来写游戏对话、立绘需求和内容检查。
+  added: 2026-12-11
+
+- id: pixi-live2d-display
+  title: pixi-live2d-display
+  url: https://github.com/guansss/pixi-live2d-display
+  category: design
+  tags:
+    - Live2D
+    - 网页
+  note: 在 PixiJS 里显示各类 Live2D 模型的插件，网页角色常接到它。
+  added: 2026-12-11
+
+- id: cubism-web-samples
+  title: Cubism Web Samples
+  url: https://github.com/Live2D/CubismWebSamples
+  category: design
+  tags:
+    - Live2D
+    - 官方
+  note: Live2D 官方的网页示例，演示 Cubism SDK 怎样在浏览器里加载模型。
+  added: 2026-12-11
+
+- id: blender
+  title: Blender
+  url: https://github.com/blender/blender
+  category: design
+  tags:
+    - 三维
+    - 开源
+  note: Blender 官方的源码镜像，建模、动画和渲染的三维套件本体。
+  added: 2026-12-11
+
+- id: character-ip-studio
+  title: character-ip-studio
+  url: https://github.com/Jeff185/character-ip-studio
+  category: design
+  tags:
+    - 角色
+    - 设计
+  note: Jeff185 公开的仓库，从一张参考图生成角色三视图和贴纸组。
+  added: 2026-12-11
