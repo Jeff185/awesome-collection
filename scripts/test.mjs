@@ -53,6 +53,10 @@ expect(existsSync(join(dist, "assets/previews/taste-skill.png")), "预览图没�
 const xpage = readFileSync(join(dist, "x/index.html"), "utf8");
 expect(index.includes(`${base}/x/`), "首页应能进入 X 灵感");
 expect(xpage.includes("No.001"), "X 灵感缺少编号");
+expect(xpage.includes("No.002"), "X 灵感缺少第二条");
+expect(xpage.indexOf("No.002") < xpage.indexOf("No.001"), "同一天的新编号应排在前面");
+expect(xpage.includes("https://x.com/Eris_Create_Lab/status/2131225609489793165"), "第二条缺少原帖");
+expect(existsSync(join(dist, "assets/x/002.jpg")), "第二条图片没有复制进站点");
 expect(xpage.includes("去原帖"), "X 灵感缺少去原帖");
 expect(xpage.includes("复制给 AI"), "X 灵感缺少复制给 AI");
 expect(xpage.includes("@videoai_otaku"), "X 灵感缺少作者");

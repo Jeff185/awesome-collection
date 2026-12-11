@@ -523,6 +523,7 @@ h2.x-no {
 
 .x-list {
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
 }
 
 @media (min-width: 52rem) {
