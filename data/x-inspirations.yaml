@@ -26,5 +26,5 @@
   handle: HeyLittleKhanaX
   added: 2026-12-11
   image: assets/x/003.jpg
-  summary: 作者用 Femme Soule 给雷电将军、瓦蕾莎、茜特菈莉三位原神角色做了几段很可爱的舞蹈动画，适合参考角色舞蹈动作。
-  agent_prompt: "参考灵感：@HeyLittleKhanaX 的帖子 https://x.com/HeyLittleKhanaX/status/2131499554302509372 。为二次元游戏角色制作短循环舞蹈动画（可爱舞步、角色多版本对比）。"
+  summary: 作者在一个桌面精灵小工具里，让雷电将军、瓦蕾莎、茜特菈莉等原神角色跟着《Femme Soule》在桌面上跳舞，很适合参考桌宠式角色舞蹈动画。
+  agent_prompt: "参考灵感：@HeyLittleKhanaX 的帖子 https://x.com/HeyLittleKhanaX/status/2131499554302509372 。作者用一个桌面精灵工具（窗口里有 Sprite Gallery、Physics 模式、音频列表），让多个二次元角色精灵跟着音乐《Femme Soule》在桌面上循环跳舞，并做多角色版本对比。请帮我按这个思路，把我的游戏角色做成可跟音乐跳舞的透明背景桌宠精灵动画（序列帧或精灵图集）。"
