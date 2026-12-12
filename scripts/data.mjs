@@ -104,14 +104,22 @@ function text(value) {
 }
 
 export function loadInspirations() {
-  const file = join(root, "data/x-inspirations.yaml");
+  return loadNumbered("data/x-inspirations.yaml", validateInspirations);
+}
+
+export function loadMaterials() {
+  return loadNumbered("data/bili-materials.yaml", validateMaterials);
+}
+
+function loadNumbered(relativePath, validate) {
+  const file = join(root, relativePath);
   const entries = yaml.load(readFileSync(file, "utf8")) || [];
   if (Array.isArray(entries)) {
     for (const entry of entries) {
       if (entry && typeof entry === "object") entry.added = asDate(entry.added);
     }
   }
-  const errors = validateInspirations(entries);
+  const errors = validate(entries);
   if (errors.length) {
     const error = new Error(errors.map((line) => `- ${line}`).join("\n"));
     error.errors = errors;
@@ -153,6 +161,42 @@ function validateInspirations(entries) {
     }
     if (!text(entry.summary)) errors.push(`${label} 缺少 summary`);
     if (text(entry.summary) && entry.summary.length > 160) errors.push(`${label} 的 summary 超过 160 字`);
+    if (!text(entry.agent_prompt)) errors.push(`${label} 缺少 agent_prompt`);
+    if (text(entry.agent_prompt) && entry.agent_prompt.length > 1200) errors.push(`${label} 的 agent_prompt 超过 1200 字`);
+  }
+  return errors;
+}
+
+function validateMaterials(entries) {
+  const errors = [];
+  if (!Array.isArray(entries)) {
+    errors.push("bili-materials.yaml 需要是列表");
+    return errors;
+  }
+  const numbers = new Set();
+  for (const entry of entries) {
+    const label = entry && entry.number != null ? `No.${entry.number}` : "(无编号)";
+    if (!entry || typeof entry !== "object") {
+      errors.push("B站素材条目必须是映射");
+      continue;
+    }
+    if (!Number.isInteger(entry.number) || entry.number < 1) errors.push(`${label} 的 number 需要是从 1 开始的整数`);
+    if (numbers.has(entry.number)) errors.push(`编号重复: ${entry.number}`);
+    numbers.add(entry.number);
+    if (!HTTP.test(entry.url || "")) errors.push(`${label} 的 url 必须是 https 链接`);
+    if (!text(entry.title)) errors.push(`${label} 缺少 title`);
+    if (!text(entry.uploader)) errors.push(`${label} 缺少 uploader`);
+    if (!/^\d+$/.test(String(entry.uid || ""))) errors.push(`${label} 的 uid 需要是数字`);
+    if (!DATE.test(entry.added || "")) errors.push(`${label} 的 added 需要 YYYY-MM-DD`);
+    if (!text(entry.image) || !String(entry.image).startsWith("assets/bili/")) {
+      errors.push(`${label} 的 image 需要是 assets/bili/ 里的文件`);
+    } else if (!existsSync(join(root, entry.image))) {
+      errors.push(`${label} 的图片不存在: ${entry.image}`);
+    }
+    if (!text(entry.clip)) errors.push(`${label} 缺少 clip`);
+    if (!text(entry.purpose)) errors.push(`${label} 缺少 purpose`);
+    if (!text(entry.summary)) errors.push(`${label} 缺少 summary`);
+    if (text(entry.summary) && entry.summary.length > 220) errors.push(`${label} 的 summary 超过 220 字`);
     if (!text(entry.agent_prompt)) errors.push(`${label} 缺少 agent_prompt`);
     if (text(entry.agent_prompt) && entry.agent_prompt.length > 1200) errors.push(`${label} 的 agent_prompt 超过 1200 字`);
   }
