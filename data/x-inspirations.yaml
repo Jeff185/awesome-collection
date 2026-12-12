@@ -19,3 +19,12 @@
   image: assets/x/002.jpg
   summary: 用一张角色参考图在 Grok Imagine 里做“伪 R2V”图生视频，靠一段按秒分镜的详细提示词，生成 15 秒黑白青红、鱼眼超特写加高速闪切的街头时装 MV 风角色动画，音乐用 SUNO 重新编曲替换。
   agent_prompt: "参考灵感：@Eris_Create_Lab 的帖子 https://x.com/Eris_Create_Lab/status/2131225609489793165 。做法：在 Grok Imagine 里只用一张角色参考图做图生视频（作者称为“伪 R2V”，即用 I2V 模拟参考生视频，无需关键帧），再用 SUNO 重新编配音乐替换原声。提示词结构：15 秒 16:9，TRIGGER 剧场版动画品质，前卫街头时装短片 + 音乐 MV；【角色固定】参考图为唯一设计依据，严格保留五官、发型、服装、配色、线稿和画风，不显示设定图/网格/白底；【画面】黑白青红平面设计、网点、印刷质感、色差、负片反转，背景随节拍切换；【运镜】超广角鱼眼、荷兰角、急速变焦、高速环绕、甩镜，角色与镜头互动，以面部特写为主；【闪切】2–4 帧、卡音乐重音；【分秒分镜】0–2/2–5/5–8/8–11/11–13/13–15 秒逐段写动作、镜头和色彩；【音乐】BPM 150，实验电子/Hyperpop/Glitch Hop/工业贝斯，纯器乐，无人声字幕。请在帮我写角色视频提示词时，参考这种“角色固定 + 视觉风格 + 运镜 + 闪切 + 按秒分镜 + 音乐”的结构。"
+
+- number: 3
+  url: https://x.com/HeyLittleKhanaX/status/2131499554302509372
+  author: HeyLittleKhana
+  handle: HeyLittleKhanaX
+  added: 2026-12-11
+  image: assets/x/003.jpg
+  summary: 作者用 Femme Soule 给雷电将军、瓦蕾莎、茜特菈莉三位原神角色做了几段很可爱的舞蹈动画，适合参考角色舞蹈动作。
+  agent_prompt: "参考灵感：@HeyLittleKhanaX 的帖子 https://x.com/HeyLittleKhanaX/status/2131499554302509372 。为二次元游戏角色制作短循环舞蹈动画（可爱舞步、角色多版本对比）。"
