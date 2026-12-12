@@ -76,7 +76,10 @@ expect(index.includes(`${base}/x/`), "首页应能进入 X 灵感");
 expect(xpage.includes('class="switch"'), "X 灵感页缺少板块开关");
 expect(!index.includes("mast-rule") && !github.includes("mast-rule") && !xpage.includes("mast-rule"), "大标题下的双线还应去掉");
 expect(index.includes("<span>X 灵感</span><span class=\"n\">3</span>"), "首页开关上的 X 灵感条数应为 3");
+expect(index.includes("<span>B站素材</span><span class=\"n\">1</span>"), "首页开关上的 B站素材条数应为 1");
+expect(index.includes(`${base}/bili/`), "首页应能进入 B站素材");
 expect(index.includes("No.003"), "最近收进应出现第三条");
+expect(index.includes("BV1Qs1rzKEr7"), "最近收进应出现 B站素材");
 expect(xpage.includes("No.001"), "X 灵感缺少编号");
 expect(xpage.includes("No.002"), "X 灵感缺少第二条");
 expect(xpage.includes("No.003"), "X 灵感缺少第三条");
@@ -93,6 +96,20 @@ expect(xpage.includes("https://x.com/videoai_otaku/status/2131223916412547076"),
 expect(xpage.includes(`${base}/assets/x/001.jpg`), "X 灵感图片路径不对");
 expect(existsSync(join(dist, "assets/x/001.jpg")), "X 灵感图片没有复制进站点");
 expect(xpage.includes("仓库"), "X 灵感页应能回到仓库板块");
+expect(xpage.includes("B站素材"), "X 灵感页应能进入 B站素材");
+const bili = readFileSync(join(dist, "bili/index.html"), "utf8");
+expect(bili.includes('class="switch"'), "B站素材页缺少板块开关");
+expect(bili.includes("No.001"), "B站素材缺少编号");
+expect(bili.includes("https://www.bilibili.com/video/BV1Qs1rzKEr7/?t=17"), "B站链接应跳到 17 秒");
+expect(bili.includes("去B站看"), "B站素材缺少去B站看");
+expect(bili.includes("复制给 AI"), "B站素材缺少复制给 AI");
+expect(bili.includes("参考片段"), "B站素材缺少参考片段");
+expect(bili.includes("0:17–0:22"), "B站素材缺少时间范围");
+expect(bili.includes("用途"), "B站素材缺少用途");
+expect(bili.includes("NexusSeven"), "B站素材缺少投稿人");
+expect(bili.includes(`${base}/assets/bili/001.jpg`), "B站素材图片路径不对");
+expect(existsSync(join(dist, "assets/bili/001.jpg")), "B站素材图片没有复制进站点");
+expect(github.includes("B站素材"), "仓库页应能进入 B站素材");
 expect(!/\b(Inter|Roboto|linear-gradient|radial-gradient)\b/i.test(css), "CSS 里不该出现被禁的字体或渐变");
 
 for (const name of ["fragment-mono-400.woff2", "noto-sans-sc-400.woff2", "noto-serif-sc-700.woff2"]) {
