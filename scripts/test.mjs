@@ -22,6 +22,7 @@ const titles = [
   "auto-motion",
   "Ian Xiaohei Illustrations",
   "vibe-motion skills",
+  "image-to-live2d",
 ];
 const removed = [
   "Godot Engine",
