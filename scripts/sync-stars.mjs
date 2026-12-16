@@ -16,7 +16,12 @@ const known = new Set(
 
 const missing = starred.filter((repo) => !known.has(repo.html_url.replace(/\/$/, "").toLowerCase()));
 const starredUrls = new Set(starred.map((repo) => repo.html_url.replace(/\/$/, "").toLowerCase()));
-const extra = items.filter((item) => item.url && !starredUrls.has(String(item.url).replace(/\/$/, "").toLowerCase()));
+const extra = items.filter(
+  (item) => item.url && !item.starring && !starredUrls.has(String(item.url).replace(/\/$/, "").toLowerCase()),
+);
+const pending = items.filter(
+  (item) => item.starring && item.url && !starredUrls.has(String(item.url).replace(/\/$/, "").toLowerCase()),
+);
 
 console.log(`${user} 的公开星标 ${starred.length} 个，册子里 ${items.length} 条。`);
 if (missing.length === 0) {
@@ -30,6 +35,10 @@ if (missing.length === 0) {
     if (repo.description) console.log(`  简介: ${repo.description}`);
   }
   console.log("读完该仓库 README 再补 note、category、tags 和 agent_prompt，不要只贴上面的简介。");
+}
+if (pending.length) {
+  console.log(`有 ${pending.length} 条用户正在标星，先留在册子里：`);
+  for (const item of pending) console.log(`- ${item.id} ${item.url}`);
 }
 if (extra.length) {
   console.log(`册子里有 ${extra.length} 条已经不在星标中：`);
