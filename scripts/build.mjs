@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadData, loadInspirations } from "./data.mjs";
+import { loadData, loadInspirations, loadMaterials } from "./data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -13,6 +13,7 @@ const fontAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
 
 const { categories, items } = loadData();
 const inspirations = loadInspirations();
+const materials = loadMaterials();
 const categoryById = new Map(categories.map((category) => [category.id, category]));
 const tagged = items.map((item) => ({
   ...item,
@@ -87,6 +88,17 @@ pages.push({
   inspirations,
 });
 
+pages.push({
+  path: "/bili/",
+  file: "bili/index.html",
+  title: "B站素材",
+  description: "从 B 站收来的画面，记下参考片段和用途。",
+  heading: "B站素材",
+  lede: "从 B 站收来的画面，记下片段和要拿来做什么。",
+  section: "bili",
+  materials,
+});
+
 const htmlPages = pages.map((page) => ({ ...page, html: render(page) }));
 htmlPages.push({
   file: "404.html",
@@ -123,8 +135,9 @@ for (const item of tagged) {
   copyAsset(item.preview);
 }
 for (const entry of inspirations) copyAsset(entry.image);
+for (const entry of materials) copyAsset(entry.image);
 
-console.log(`已生成 ${htmlPages.length} 个页面，${tagged.length} 条仓库，${inspirations.length} 条 X 灵感，字体子集 ${[...charset].length} 个字符。`);
+console.log(`已生成 ${htmlPages.length} 个页面，${tagged.length} 条仓库，${inspirations.length} 条 X 灵感，${materials.length} 条 B站素材，字体子集 ${[...charset].length} 个字符。`);
 
 function copyAsset(relativePath) {
   const from = join(root, relativePath);
@@ -151,7 +164,9 @@ function render(page) {
       ? renderHome()
       : page.section === "x"
         ? `${renderMast(page)}${renderX(page)}`
-        : `${renderMast(page)}${renderRepos(page, nav, allCurrent, home)}`;
+        : page.section === "bili"
+          ? `${renderMast(page)}${renderBili(page)}`
+          : `${renderMast(page)}${renderRepos(page, nav, allCurrent, home)}`;
 
   return `<!DOCTYPE html>
 <html lang="zh-Hans">
@@ -188,7 +203,7 @@ function render(page) {
   </main>
   <footer class="colophon">
     <div class="wrap">
-      <p>仓库写在 data/items.yaml，X 灵感写在 data/x-inspirations.yaml。改完推到 main，Actions 会把它发布到 Pages。</p>
+      <p>仓库写在 data/items.yaml，X 灵感写在 data/x-inspirations.yaml，B站素材写在 data/bili-materials.yaml。改完推到 main，Actions 会把它发布到 Pages。</p>
       <p class="foot-links">
         <a href="${repo}">查看仓库</a>
         <a href="${esc(home)}">回到首页</a>
@@ -205,9 +220,11 @@ function render(page) {
 function renderSwitch(page) {
   const reposCurrent = page.section === "repos" ? ' aria-current="page"' : "";
   const xCurrent = page.section === "x" ? ' aria-current="page"' : "";
+  const biliCurrent = page.section === "bili" ? ' aria-current="page"' : "";
   return `<nav class="switch" aria-label="板块">
         <a href="${esc(href("/github/"))}"${reposCurrent}><span>GitHub 仓库</span><span class="n">${tagged.length}</span></a>
         <a href="${esc(href("/x/"))}"${xCurrent}><span>X 灵感</span><span class="n">${inspirations.length}</span></a>
+        <a href="${esc(href("/bili/"))}"${biliCurrent}><span>B站素材</span><span class="n">${materials.length}</span></a>
       </nav>`;
 }
 
@@ -243,7 +260,23 @@ function renderHome() {
     strip: "strip-stills",
     images: inspirations.slice(0, 3).map((entry) => imageSrc(entry.image)),
   });
+  const biliGate = renderGate({
+    href: href("/bili/"),
+    title: "B站素材",
+    count: materials.length,
+    lede: "从 B 站收来的画面，记下片段和用途。",
+    strip: "strip-wide",
+    images: materials.slice(0, 3).map((entry) => imageSrc(entry.image)),
+  });
   const recent = [
+    ...materials.slice(0, 2).map((entry) => ({
+      kind: "B站素材",
+      title: entry.label,
+      note: entry.summary,
+      url: entry.url,
+      image: imageSrc(entry.image),
+      added: entry.added,
+    })),
     ...inspirations.slice(0, 2).map((entry) => ({
       kind: "X 灵感",
       title: entry.label,
@@ -260,7 +293,7 @@ function renderHome() {
       image: imageSrc(item.preview),
       added: item.added,
     })),
-  ];
+  ].sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : 0));
   const recentHtml = recent
     .map(
       (item) => `<li>
@@ -278,11 +311,12 @@ function renderHome() {
     .join("");
   return `<header class="home-mast">
         <h1>收藏册</h1>
-        <p class="lede">两块并列：标过星的仓库，和从 X 收来的做法。</p>
+        <p class="lede">三块并列：标过星的仓库、从 X 收来的做法，和 B 站上的参考画面。</p>
       </header>
       <div class="gates">
         ${repoGate}
         ${xGate}
+        ${biliGate}
       </div>
       <section class="recent" aria-labelledby="recent-title">
         <h2 id="recent-title">最近收进</h2>
@@ -352,6 +386,36 @@ function renderX(page) {
     })
     .join("");
   return `<p class="count"><span>${page.inspirations.length}</span> <span class="unit">条</span></p>
+      <ul class="slips x-list">${cards}</ul>`;
+}
+
+function renderBili(page) {
+  const cards = page.materials
+    .map((entry) => {
+      const prompt = String(entry.agent_prompt).replace(/\s+/g, " ").trim();
+      return `<li class="slip x-card">
+        <a class="frame" href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">
+          <img src="${esc(href(`/${entry.image}`))}" alt="">
+        </a>
+        <div class="slip-body">
+          <div class="x-head">
+            <h2 class="x-no">${esc(entry.label)}</h2>
+            <time datetime="${esc(entry.added)}">${esc(entry.added)}</time>
+          </div>
+          <p class="bili-title">${esc(entry.title)}</p>
+          <p class="intro">${esc(entry.summary)}</p>
+          <p class="x-author">${esc(entry.uploader)} <span>UID ${esc(entry.uid)}</span></p>
+          <p class="bili-extra"><span>参考片段</span> ${esc(entry.clip)}</p>
+          <p class="bili-extra"><span>用途</span> ${esc(entry.purpose)}</p>
+          <div class="actions">
+            <a class="btn btn-open" href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">去B站看<span class="sr">，在新标签页打开</span></a>
+            <button type="button" class="btn btn-copy" data-prompt="${esc(prompt)}">复制给 AI</button>
+          </div>
+        </div>
+      </li>`;
+    })
+    .join("");
+  return `<p class="count"><span>${page.materials.length}</span> <span class="unit">条</span></p>
       <ul class="slips x-list">${cards}</ul>`;
 }
 

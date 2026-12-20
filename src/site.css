@@ -3,7 +3,7 @@
  * hierarchy: the switch is the largest control on every page; section titles sit one step above body
  * waive one-section-per-screen: both collections have to share the first screen, or the second one disappears
  * paper: oklch(0.955 0.01 235) · accent: oklch(0.52 0.18 27) · faces: Noto Serif SC, Noto Sans SC, Fragment Mono
- * critique: the switch and the two gates are the page; labels stay in the body face; numbers stay mono
+ * critique: the switch and the three gates are the page; labels stay in the body face; numbers stay mono
  * waive F20: a filtered inventory keeps its true count, so the last row may be short
  * answered 37: Noto covers the Chinese; Fragment Mono only sets the numbers
  * answered CJK tracking: display tracking stays 0 because song em-boxes collide when tightened
@@ -183,7 +183,7 @@ a {
 
 .top-bar {
   display: grid;
-  grid-template-columns: auto minmax(16rem, 28rem) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-sm) var(--space-md);
   min-height: var(--header-h);
@@ -204,7 +204,9 @@ a {
 
 .switch {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 42rem);
+  justify-self: center;
   border: 1px solid var(--color-ink);
   background: var(--color-card);
 }
@@ -301,7 +303,7 @@ a {
 
 .gates {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-md);
   margin-top: var(--space-lg);
   animation: settle 0.5s var(--ease-out) both;
@@ -383,6 +385,17 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: center 20%;
+}
+
+.strip-wide .thumb {
+  aspect-ratio: 16 / 9;
+}
+
+.strip-wide .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .thumb {
@@ -722,6 +735,23 @@ h2.x-no {
   margin: 0;
 }
 
+.bili-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.bili-extra {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.bili-extra span {
+  color: var(--color-muted);
+}
+
 .x-list {
   align-items: start;
 }
@@ -838,6 +868,12 @@ h2.x-no {
   }
 }
 
+@media (max-width: 64rem) {
+  .gates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 52rem) {
   .top-bar {
     grid-template-columns: auto 1fr;
@@ -846,9 +882,9 @@ h2.x-no {
   .switch {
     grid-column: 1 / -1;
     grid-row: 2;
+    width: 100%;
   }
 
-  .gates,
   .recent-list {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -864,8 +900,22 @@ h2.x-no {
   }
 
   .find input,
-  #clear,
+  #clear {
+    font-size: 1rem;
+  }
+
   .switch a {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.1rem;
+    min-height: 3.25rem;
+    padding: 0.4rem 0.2rem;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .switch .n {
     font-size: 1rem;
   }
 

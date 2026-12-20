@@ -22,6 +22,15 @@
 5. `added` 用当天日期。`handle` 不带 @。
 6. 跑 `npm run check`。
 
+## 加一条 B站素材
+
+1. 只在用户给出视频地址和要参考的时间段时添加。不要从服务器去拉 B 站页面或视频；画面用用户已经放进仓库的文件。
+2. 在 `data/bili-materials.yaml` 末尾加一块。`number` 用当前最大编号加 1，之后不要改这个数字。
+3. `image` 写 `assets/bili/编号.jpg`。`url` 带上跳转时间，例如 `?t=17`。`clip` 写参考片段，`purpose` 写用途。
+4. `summary` 用简体中文一句话。`agent_prompt` 写成可直接粘贴给 AI 的一段话，带上视频地址、时间段和画面结构。
+5. `added` 用当天日期。`uid` 用投稿人的数字 UID。
+6. 跑 `npm run check`。
+
 ## 不要做
 
 - 不要把没有标星的仓库写进来，包括用户自己的仓库。
