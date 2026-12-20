@@ -28,3 +28,21 @@
   image: assets/x/003.jpg
   summary: 作者在一个桌面精灵小工具里，让雷电将军、瓦蕾莎、茜特菈莉等原神角色跟着《Femme Soule》在桌面上跳舞，很适合参考桌宠式角色舞蹈动画。
   agent_prompt: "参考灵感：@HeyLittleKhanaX 的帖子 https://x.com/HeyLittleKhanaX/status/2131499554302509372 。作者用一个桌面精灵工具（窗口里有 Sprite Gallery、Physics 模式、音频列表），让多个二次元角色精灵跟着音乐《Femme Soule》在桌面上循环跳舞，并做多角色版本对比。请帮我按这个思路，把我的游戏角色做成可跟音乐跳舞的透明背景桌宠精灵动画（序列帧或精灵图集）。"
+
+- number: 4
+  url: https://x.com/makeryinc/status/2131618364045074517
+  author: makery, inc.
+  handle: makeryinc
+  added: 2026-12-12
+  image: assets/x/004.jpg
+  summary: 只用一张插画，让 GPT-6.3 Astra 全流程完成拆件（Nano Banana 3）、生成 PSD、网格变形和物理演算，做出带头发摇摆、眨眼、呼吸的 12 秒 60fps 无缝循环 Live2D 风动画。
+  agent_prompt: "参考灵感：@makeryinc 的帖子 https://x.com/makeryinc/status/2131618364045074517 。作者用 GPT-6.3 Astra 从一张插画做出 Live2D 风循环动画，流程：1) 用 Nano Banana 3 拆分部件；2) 加工各部件并生成分层 PSD；3) 实现网格变形和物理演算；4) 加头发摇摆、眨眼、呼吸等动画；5) 生成 12 秒 60fps 无缝循环视频。引用帖里的关键指令：不要只做简单的变形过渡（morphing），要加入网格变形和物理演算，做成更丰富的动画。请按这个流程把我的角色插画做成无缝循环的动态立绘。"
+
+- number: 5
+  url: https://x.com/manaimovie/status/2133180966571258316
+  author: "Mankyu | AI動画生成"
+  handle: manaimovie
+  added: 2026-12-16
+  image: assets/x/005.jpg
+  summary: 用 GPT-6.3 Astra 生成的 Live2D 风动态立绘，作者认为比起做 AITuber，这种可互动的 AI 角色更适合用在游戏里。
+  agent_prompt: "参考灵感：@manaimovie 的帖子 https://x.com/manaimovie/status/2133180966571258316 。这是用 GPT-6.3 Astra 生成的 Live2D 风动态立绘：金发双马尾狐耳角色，∞ 发夹，紫色项圈，黑背心配白外套，背景是粉到蓝的渐变。要复现的动作有眨眼、嘴部开合、头部倾斜、头发和尾巴的物理摆动，以及镜头在身上的推移。作者认为 AI 的优势也包括互动，这种角色比起做 AITuber 直播，更适合放进游戏里。请按这个效果，把我的角色做成能互动的游戏用动态立绘，而不是直播虚拟主播。"
