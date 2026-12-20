@@ -22,6 +22,7 @@ const titles = [
   "auto-motion",
   "Ian Xiaohei Illustrations",
   "vibe-motion skills",
+  "image-to-live2d",
 ];
 const removed = [
   "Godot Engine",
@@ -75,15 +76,26 @@ const xpage = readFileSync(join(dist, "x/index.html"), "utf8");
 expect(index.includes(`${base}/x/`), "首页应能进入 X 灵感");
 expect(xpage.includes('class="switch"'), "X 灵感页缺少板块开关");
 expect(!index.includes("mast-rule") && !github.includes("mast-rule") && !xpage.includes("mast-rule"), "大标题下的双线还应去掉");
-expect(index.includes("<span>X 灵感</span><span class=\"n\">3</span>"), "首页开关上的 X 灵感条数应为 3");
+expect(index.includes("<span>GitHub 仓库</span><span class=\"n\">11</span>"), "首页开关上的仓库条数应为 11");
+expect(index.includes("<span>X 灵感</span><span class=\"n\">5</span>"), "首页开关上的 X 灵感条数应为 5");
 expect(index.includes("<span>B站素材</span><span class=\"n\">1</span>"), "首页开关上的 B站素材条数应为 1");
 expect(index.includes(`${base}/bili/`), "首页应能进入 B站素材");
-expect(index.includes("No.003"), "最近收进应出现第三条");
+expect(index.includes("No.005"), "最近收进应出现第五条");
+expect(index.includes("No.004"), "最近收进应出现第四条");
 expect(index.includes("BV1Qs1rzKEr7"), "最近收进应出现 B站素材");
 expect(xpage.includes("No.001"), "X 灵感缺少编号");
 expect(xpage.includes("No.002"), "X 灵感缺少第二条");
 expect(xpage.includes("No.003"), "X 灵感缺少第三条");
+expect(xpage.includes("No.004"), "X 灵感缺少第四条");
+expect(xpage.includes("No.005"), "X 灵感缺少第五条");
+expect(xpage.indexOf("No.005") < xpage.indexOf("No.004") && xpage.indexOf("No.004") < xpage.indexOf("No.003"), "较新的日期应排在前面");
 expect(xpage.indexOf("No.003") < xpage.indexOf("No.002") && xpage.indexOf("No.002") < xpage.indexOf("No.001"), "同一天的新编号应排在前面");
+expect(xpage.includes("https://x.com/makeryinc/status/2131618364045074517"), "第四条缺少原帖");
+expect(xpage.includes("@makeryinc"), "第四条缺少作者");
+expect(existsSync(join(dist, "assets/x/004.jpg")), "第四条图片没有复制进站点");
+expect(xpage.includes("https://x.com/manaimovie/status/2133180966571258316"), "第五条缺少原帖");
+expect(xpage.includes("@manaimovie"), "第五条缺少作者");
+expect(existsSync(join(dist, "assets/x/005.jpg")), "第五条图片没有复制进站点");
 expect(xpage.includes("https://x.com/HeyLittleKhanaX/status/2131499554302509372"), "第三条缺少原帖");
 expect(xpage.includes("@HeyLittleKhanaX"), "第三条缺少作者");
 expect(existsSync(join(dist, "assets/x/003.jpg")), "第三条图片没有复制进站点");

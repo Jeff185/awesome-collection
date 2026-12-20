@@ -103,3 +103,14 @@
   preview: assets/previews/vibe-motion-skills.png
   added: 2026-12-11
   agent_prompt: "请参考这个仓库 https://github.com/vibe-motion/skills 。它是一组动效技能，包括日式透视错觉循环、尺子进度、Claude 打字演示、鱼眼屏摄和程序化游鱼。安装：npx skills add vibe-motion/skills ，安装时勾选要装的技能和对应的代理。适合做短循环动效或 Remotion 镜头，不是整支成片的剪辑软件。装好后按每个技能目录里的说明和示例参数来用。"
+
+- id: image-to-live2d
+  title: image-to-live2d
+  url: https://github.com/mvrks-inc/image-to-live2d
+  category: skills
+  tags: [Live2D, Agent]
+  note: 给 Codex 和 Claude Code 的非官方技能，把一张立绘做成带表情、手势和动作预览的 Live2D 模型。
+  preview: assets/previews/image-to-live2d.jpg
+  added: 2026-12-16
+  starring: true
+  agent_prompt: "请参考这个仓库 https://github.com/mvrks-inc/image-to-live2d 。它是给 Codex 和 Claude Code 用的非官方技能，把一张角色立绘做成 Live2D 模型：拆成部件并补上被挡住的地方，加上转脸、手臂和手指、头发摇摆、口型和眨眼，以及表情、手势和动作试看。适合接近正面、全身、双眼睁开、背景透明或纯色的立绘。安装：Claude Code 执行 claude plugin install image-to-live2d --marketplace mvrks-inc/image-to-live2d ；Codex 先执行 codex plugin marketplace add mvrks-inc/image-to-live2d ，再执行 codex plugin add image-to-live2d@image-to-live2d ，装完重新打开。还要自己同意许可，把 Live2D Cubism SDK for Native 下载到下载文件夹。用法：把立绘放进工作目录，让代理用这个技能把它做成 Live2D 模型。输出在 work/delivery/*-model.zip，里面是 .moc3、.model3.json、贴图、物理演算、.exp3.json 和 .motion3.json；试看视频在 work/review-01/ 。Codex 请用 GPT-6.3 Astra 或更强的模型。这是预览版，表情和动作有时会不自然。"
