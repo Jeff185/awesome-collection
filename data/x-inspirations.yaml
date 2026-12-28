@@ -46,3 +46,21 @@
   image: assets/x/005.jpg
   summary: 用 GPT-6.3 Astra 生成的 Live2D 风动态立绘，作者认为比起做 AITuber，这种可互动的 AI 角色更适合用在游戏里。
   agent_prompt: "参考灵感：@manaimovie 的帖子 https://x.com/manaimovie/status/2133180966571258316 。这是用 GPT-6.3 Astra 生成的 Live2D 风动态立绘：金发双马尾狐耳角色，∞ 发夹，紫色项圈，黑背心配白外套，背景是粉到蓝的渐变。要复现的动作有眨眼、嘴部开合、头部倾斜、头发和尾巴的物理摆动，以及镜头在身上的推移。作者认为 AI 的优势也包括互动，这种角色比起做 AITuber 直播，更适合放进游戏里。请按这个效果，把我的角色做成能互动的游戏用动态立绘，而不是直播虚拟主播。"
+
+- number: 6
+  url: https://x.com/andrew_dizenzo/status/2137587868176711928
+  author: andy
+  handle: andrew_dizenzo
+  added: 2026-12-28
+  image: assets/x/006.jpg
+  summary: 用 Opus 5.6 纯写代码（TypeScript + GLSL）生成整套风格化 3D 游戏资产，涵盖模型、贴图、场景美术、粒子特效和绑定，直接拼出完整的二次元野外场景。
+  agent_prompt: "参考灵感：@andrew_dizenzo 的帖子 https://x.com/andrew_dizenzo/status/2137587868176711928 。作者用 Opus 5.6 纯写代码（TypeScript + GLSL）生成整套风格化 3D 游戏资产，不靠建模软件或手绘贴图。流程：1) 用 TypeScript 搭模型和场景，配合 WebGL/Three.js；2) 用自定义 GLSL 做风格化光照，例如 air.ts 里用太阳方向向量给 3D 树做受光和暗部；3) 用程序噪声和哈希生成贴图，例如 wave.ts；4) 用裁剪平面雕刻岩石，例如 boulder.ts；5) 用 GPU 粒子做落叶和闪光特效，例如 particles.ts；6) 给角色做绑定，再把树、草、岩石、土路、天空和角色拼成完整的二次元野外场景。请按这个纯代码流程，帮我用 TypeScript 和自定义着色器生成风格化 3D 游戏资产，并拼出可运行的场景。"
+
+- number: 7
+  url: https://x.com/Linwzot/status/2137420785744490905
+  author: 搬砖阿灿
+  handle: Linwzot
+  added: 2026-12-28
+  image: assets/x/007.jpg
+  summary: 开源项目 muse-talk 把一张角色图变成能语音对话的二次元陪伴空间，自动生成 10 种表情、记住偏好，房间昼夜随现实时间变化，还有人改出了带眨眼和对口型的 3D 版。
+  agent_prompt: "参考灵感：@Linwzot 的帖子 https://x.com/Linwzot/status/2137420785744490905 。开源项目 https://github.com/nyosegawa/muse-talk 把一张角色图变成能在 Muse 里语音对话的二次元陪伴空间。做法：从一张基准图生成并裁出 10 种表情，每句话按情绪切换对应的脸；日语用 irodori-cpu、其他语言用 koneko-cpu 合成语音；角色会记住生日和偏好；默认窗边房间会随现实时间从白天变到傍晚和夜晚。安卓和 iPhone 上可以用语音交谈。请按仓库的 skills/muse-talk/SKILL.md 来做。可直接使用这句：拉取该仓库，依照 skills/muse-talk/SKILL.md 的步骤，用我发来的图创建一个陪伴空间。性格设定为温柔里带点毒舌，声音甜美自然，表情全部生成到位，语音也同步配好。"
