@@ -23,6 +23,8 @@ const titles = [
   "Ian Xiaohei Illustrations",
   "vibe-motion skills",
   "image-to-live2d",
+  "cyber-goddess",
+  "GPT-SoVITS",
 ];
 const removed = [
   "Godot Engine",
@@ -72,11 +74,18 @@ expect(!existsSync(join(dist, "c/tools/index.html")), "空掉的开发工具分�
 expect(!index.includes("开发工具") && !github.includes("开发工具"), "空分类不应再出现在导航");
 expect(!existsSync(join(dist, "c/github/index.html")), "旧的 GitHub 分类页还应删掉");
 expect(existsSync(join(dist, "assets/previews/taste-skill.png")), "预览图没有复制进站点");
+expect(existsSync(join(dist, "assets/previews/cyber-goddess.png")), "cyber-goddess 预览图没有复制进站点");
+expect(github.includes("https://github.com/bestwishes-cc/cyber-goddess"), "仓库页缺少 cyber-goddess");
+expect(skills.includes("cyber-goddess"), "Skills 分类页缺少 cyber-goddess");
+expect(existsSync(join(dist, "assets/previews/gpt-sovits.png")), "GPT-SoVITS 预览图没有复制进站点");
+expect(github.includes("https://github.com/bilibili/GPT-SoVITS"), "仓库页缺少 GPT-SoVITS");
+const video = readFileSync(join(dist, "c/video/index.html"), "utf8");
+expect(video.includes("GPT-SoVITS") && !video.includes("cyber-goddess"), "视频分类页串了别的分类");
 const xpage = readFileSync(join(dist, "x/index.html"), "utf8");
 expect(index.includes(`${base}/x/`), "首页应能进入 X 灵感");
 expect(xpage.includes('class="switch"'), "X 灵感页缺少板块开关");
 expect(!index.includes("mast-rule") && !github.includes("mast-rule") && !xpage.includes("mast-rule"), "大标题下的双线还应去掉");
-expect(index.includes("<span>GitHub 仓库</span><span class=\"n\">11</span>"), "首页开关上的仓库条数应为 11");
+expect(index.includes("<span>GitHub 仓库</span><span class=\"n\">13</span>"), "首页开关上的仓库条数应为 13");
 expect(index.includes("<span>X 灵感</span><span class=\"n\">9</span>"), "首页开关上的 X 灵感条数应为 9");
 expect(index.includes("<span>B站素材</span><span class=\"n\">1</span>"), "首页开关上的 B站素材条数应为 1");
 expect(index.includes("<span>TikTok 素材</span><span class=\"n\">2</span>"), "首页开关上的 TikTok 素材条数应为 2");

@@ -544,6 +544,36 @@ async function writeFonts(text) {
   }
 }
 
+async function downloadFont(url, family) {
+  const fontResponse = await fetch(url, { headers: { "User-Agent": fontAgent } });
+  if (!fontResponse.ok) throw new Error(`字体文件失败 ${fontResponse.status} ${family}`);
+  return Buffer.from(await fontResponse.arrayBuffer());
+}
+
+async function mergeFontSlices(urls, sample, family) {
+  const dir = mkdtempSync(join(tmpdir(), "awesome-fonts-"));
+  try {
+    const files = [];
+    for (const [index, url] of urls.entries()) {
+      const file = join(dir, `${index}.woff2`);
+      writeFileSync(file, await downloadFont(url, family));
+      files.push(file);
+    }
+    const out = join(dir, "subset.woff2");
+    const textFile = join(dir, "chars.txt");
+    writeFileSync(textFile, sample);
+    const result = spawnSync("python3", [join(root, "scripts/subset-fonts.py"), out, textFile, ...files], {
+      encoding: "utf8",
+    });
+    if (result.status !== 0) {
+      throw new Error(`${family} 字体切片合并失败：${(result.stderr || result.stdout || "").trim()}`);
+    }
+    return readFileSync(out);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function cachedFont(family, weight, sample, name) {
   const cacheDir = join(root, ".cache/fonts");
   mkdirSync(cacheDir, { recursive: true });
@@ -572,35 +602,5 @@ async function cachedFont(family, weight, sample, name) {
     if (!existsSync(fallback) || statSync(fallback).size < floor) throw error;
     console.warn(`字体下载失败，改用仓库里的 ${name}：${error.message}`);
     return fallback;
-  }
-}
-
-async function downloadFont(url, family) {
-  const fontResponse = await fetch(url, { headers: { "User-Agent": fontAgent } });
-  if (!fontResponse.ok) throw new Error(`字体文件失败 ${fontResponse.status} ${family}`);
-  return Buffer.from(await fontResponse.arrayBuffer());
-}
-
-async function mergeFontSlices(urls, sample, family) {
-  const dir = mkdtempSync(join(tmpdir(), "awesome-fonts-"));
-  try {
-    const files = [];
-    for (const [index, url] of urls.entries()) {
-      const file = join(dir, `${index}.woff2`);
-      writeFileSync(file, await downloadFont(url, family));
-      files.push(file);
-    }
-    const out = join(dir, "subset.woff2");
-    const textFile = join(dir, "chars.txt");
-    writeFileSync(textFile, sample);
-    const result = spawnSync("python3", [join(root, "scripts/subset-fonts.py"), out, textFile, ...files], {
-      encoding: "utf8",
-    });
-    if (result.status !== 0) {
-      throw new Error(`${family} 字体切片合并失败：${(result.stderr || result.stdout || "").trim()}`);
-    }
-    return readFileSync(out);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
   }
 }
