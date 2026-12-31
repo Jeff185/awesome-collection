@@ -28,6 +28,8 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Font merge tools
+        run: python3 -m pip install fonttools brotli
       - name: Test and build
         run: npm test
         env:
