@@ -1,0 +1,23 @@
+# TikTok 素材。新视频加在文件末尾。number 一旦写上就不要改，页面按加入日期从新到旧排。
+# image 必须是仓库里的文件，例如 assets/tiktok/001.jpg，不要用外链。
+# purpose 是拿来做什么。summary 是显示在图下的一句话。
+
+- number: 1
+  url: https://www.tiktok.com/@setermd/video/7704845355585686790
+  author: Seter
+  handle: setermd
+  added: 2026-12-30
+  image: assets/tiktok/001.jpg
+  purpose: 参考 Spine2D 动态立绘的循环节奏和特效叠加。
+  summary: 《无畏契约》特工 Hush 的动态立绘，用 Spine2D 加 AE 制作，主体姿势基本不动，靠头发、衣摆和粉紫特效循环摆动做出动感。
+  agent_prompt: "参考素材：TikTok Seter（@setermd）https://www.tiktok.com/@setermd/video/7704845355585686790 。这是《无畏契约》特工 Hush 的约 10 秒循环动态立绘，用 Spine2D 加 After Effects 制作。画面是白发特工高踢、手持手枪，深色背景上有粉紫旋涡。主体姿势几乎不动，动感来自头发、衣摆和粉紫能量特效的循环摆动。请按这个节奏，把我的角色做成循环动态立绘：先定一个几乎静止的主姿势，再只让头发、衣服和特效做无缝循环，不要让身体大幅动作。"
+
+- number: 2
+  url: https://www.tiktok.com/@lokio289/video/7705906339779726623
+  author: Lokio
+  handle: lokio289
+  added: 2026-12-30
+  image: assets/tiktok/002.jpg
+  purpose: 参考用 AI 技能给游戏特效自动配音效的流程。
+  summary: 作者用 Claude 技能 /sfx-designer 给天使 Boss 火焰剑特效配音效：先逐秒拆画面、问风格，再找素材、混音并对齐视频。
+  agent_prompt: "参考素材：TikTok Lokio（@lokio289）https://www.tiktok.com/@lokio289/video/7705906339779726623 。作者用自己做的 Claude 技能 /sfx-designer，给 Jong Woo Jeong 的天使 Boss 火焰剑特效配音效。画面依次是：翅膀点燃、抽出火焰剑、出现火焰法阵和一圈火剑、升起火柱、打开太阳传送门并落下燃烧的剑、巨剑砸下后爆炸。技能流程：1) 运行技能；2) 把约 20 秒视频读成逐秒事件时间线；3) 像音效设计师一样访谈，问要哪种感觉（神圣怒火 / 纯粹破坏之火 / 史诗 Boss 展示）、什么风格、用在哪里、人声和音乐怎么处理；4) 按清单推进：检查环境并研究视频、访谈、写 brief 和概念、收集并测量素材、做配方并渲染、测量、修正，再把声音放到视频上并交付。技能下载地址只在作者的 TikTok 简介里，没有核实，不要编造链接。请按这个流程，帮我做一个能给游戏特效配音效的类似技能。"

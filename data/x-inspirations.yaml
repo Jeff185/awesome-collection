@@ -64,3 +64,12 @@
   image: assets/x/007.jpg
   summary: 开源项目 muse-talk 把一张角色图变成能语音对话的二次元陪伴空间，自动生成 10 种表情、记住偏好，房间昼夜随现实时间变化，还有人改出了带眨眼和对口型的 3D 版。
   agent_prompt: "参考灵感：@Linwzot 的帖子 https://x.com/Linwzot/status/2137420785744490905 。开源项目 https://github.com/nyosegawa/muse-talk 把一张角色图变成能在 Muse 里语音对话的二次元陪伴空间。做法：从一张基准图生成并裁出 10 种表情，每句话按情绪切换对应的脸；日语用 irodori-cpu、其他语言用 koneko-cpu 合成语音；角色会记住生日和偏好；默认窗边房间会随现实时间从白天变到傍晚和夜晚。安卓和 iPhone 上可以用语音交谈。请按仓库的 skills/muse-talk/SKILL.md 来做。可直接使用这句：拉取该仓库，依照 skills/muse-talk/SKILL.md 的步骤，用我发来的图创建一个陪伴空间。性格设定为温柔里带点毒舌，声音甜美自然，表情全部生成到位，语音也同步配好。"
+
+- number: 8
+  url: https://x.com/TRTRGames00/status/2138132397887819925
+  author: TRTRGames| forRest
+  handle: TRTRGames00
+  added: 2026-12-30
+  image: assets/x/008.jpg
+  summary: 独立 roguelike 游戏的开发中画面：在角色背上选择符文纹身，选中的图案会发光并切换红、白、金配色，把构筑选择做成了角色本身的视觉变化。
+  agent_prompt: "参考灵感：@TRTRGames00 的帖子 https://x.com/TRTRGames00/status/2138132397887819925 。这是独立 roguelike 的开发中画面：角色背对镜头站在中央，左右两侧是符文图标，逐个点选。选中的符文会变成背上发光的纹身，并切换红、白、金配色。界面很少，背景是深色。请参考这种交互，把我的构筑选择做成角色身上的视觉变化：点选一侧图标后，对应图案出现在角色背面并发光，换选项时图案和颜色一起变。"

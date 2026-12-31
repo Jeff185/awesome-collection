@@ -1,12 +1,12 @@
 # 收藏册
 
-三块内容：一块是 [Jeff185](https://github.com/Jeff185) 在 GitHub 上标过星的公开仓库，一块是从 X 上收来的灵感，一块是从 B 站收来的参考画面。每条都有真实图片、一句中文介绍，以及一段可以复制给自己的 AI 的说明。
+四块内容：一块是 [Jeff185](https://github.com/Jeff185) 在 GitHub 上标过星的公开仓库，一块是从 X 上收来的灵感，一块是从 B 站收来的参考画面，一块是从 TikTok 收来的参考画面。每条都有真实图片、一句中文介绍，以及一段可以复制给自己的 AI 的说明。
 
 在线地址：[https://jeff185.github.io/awesome-collection/](https://jeff185.github.io/awesome-collection/)
 
 站点是静态的，没有后端。条目都在 `data/` 里，改一个文件就能加一条。
 
-首页并排三块入口。每一页顶上的开关都能在「GitHub 仓库」「X 灵感」和「B站素材」之间换，并标着条数。仓库列表在 `/github/`。
+首页并排四块入口。每一页顶上的开关都能在「GitHub 仓库」「X 灵感」「B站素材」和「TikTok 素材」之间换，并标着条数。仓库列表在 `/github/`。
 
 ## X 灵感
 
@@ -43,6 +43,24 @@
   purpose: 这段拿来参考什么。
   summary: 一句话，写画面里实际有什么。
   agent_prompt: "参考素材：B站投稿人的视频 https://www.bilibili.com/video/BVxxxxxxxxxx/?t=17 。要点写给代理。"
+```
+
+## TikTok 素材
+
+视频写在 [`data/tiktok-materials.yaml`](data/tiktok-materials.yaml)。新的一条加在文件末尾，`number` 用下一个整数，写上之后不要改。
+
+截图放在 `assets/tiktok/`，例如 `assets/tiktok/001.jpg`，字段里写这个路径，不要用外链。TikTok 会拦住服务器下载，画面用已经放进仓库的文件。
+
+```yaml
+- number: 1
+  url: https://www.tiktok.com/@someone/video/123
+  author: 显示名
+  handle: someone
+  added: 2026-12-30
+  image: assets/tiktok/001.jpg
+  purpose: 这段拿来参考什么。
+  summary: 一句话，写画面里实际有什么。
+  agent_prompt: "参考素材：TikTok 作者的视频 https://www.tiktok.com/@someone/video/123 。要点写给代理。"
 ```
 
 ## 分类

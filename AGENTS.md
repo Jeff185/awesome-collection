@@ -31,6 +31,15 @@
 5. `added` 用当天日期。`uid` 用投稿人的数字 UID。
 6. 跑 `npm run check`。
 
+## 加一条 TikTok 素材
+
+1. 只在用户给出视频地址时添加。不要从服务器去拉 TikTok 页面或视频；画面用用户已经放进仓库的文件。
+2. 在 `data/tiktok-materials.yaml` 末尾加一块。`number` 用当前最大编号加 1，之后不要改这个数字。
+3. `image` 写 `assets/tiktok/编号.jpg`。`purpose` 写用途。
+4. `summary` 用简体中文一句话。`agent_prompt` 写成可直接粘贴给 AI 的一段话，带上视频地址和画面做法。没有核实的下载地址不要编。
+5. `added` 用当天日期。`handle` 不带 @。
+6. 跑 `npm run check`。
+
 ## 不要做
 
 - 不要把没有标星的仓库写进来，包括用户自己的仓库。

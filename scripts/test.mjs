@@ -77,11 +77,13 @@ expect(index.includes(`${base}/x/`), "首页应能进入 X 灵感");
 expect(xpage.includes('class="switch"'), "X 灵感页缺少板块开关");
 expect(!index.includes("mast-rule") && !github.includes("mast-rule") && !xpage.includes("mast-rule"), "大标题下的双线还应去掉");
 expect(index.includes("<span>GitHub 仓库</span><span class=\"n\">11</span>"), "首页开关上的仓库条数应为 11");
-expect(index.includes("<span>X 灵感</span><span class=\"n\">7</span>"), "首页开关上的 X 灵感条数应为 7");
+expect(index.includes("<span>X 灵感</span><span class=\"n\">8</span>"), "首页开关上的 X 灵感条数应为 8");
 expect(index.includes("<span>B站素材</span><span class=\"n\">1</span>"), "首页开关上的 B站素材条数应为 1");
+expect(index.includes("<span>TikTok 素材</span><span class=\"n\">2</span>"), "首页开关上的 TikTok 素材条数应为 2");
 expect(index.includes(`${base}/bili/`), "首页应能进入 B站素材");
+expect(index.includes(`${base}/tiktok/`), "首页应能进入 TikTok 素材");
+expect(index.includes("No.008"), "最近收进应出现第八条");
 expect(index.includes("No.007"), "最近收进应出现第七条");
-expect(index.includes("No.006"), "最近收进应出现第六条");
 expect(index.includes("BV1Qs1rzKEr7"), "最近收进应出现 B站素材");
 expect(xpage.includes("No.001"), "X 灵感缺少编号");
 expect(xpage.includes("No.002"), "X 灵感缺少第二条");
@@ -90,7 +92,8 @@ expect(xpage.includes("No.004"), "X 灵感缺少第四条");
 expect(xpage.includes("No.005"), "X 灵感缺少第五条");
 expect(xpage.includes("No.006"), "X 灵感缺少第六条");
 expect(xpage.includes("No.007"), "X 灵感缺少第七条");
-expect(xpage.indexOf("No.007") < xpage.indexOf("No.006") && xpage.indexOf("No.006") < xpage.indexOf("No.005") && xpage.indexOf("No.005") < xpage.indexOf("No.004") && xpage.indexOf("No.004") < xpage.indexOf("No.003"), "较新的日期应排在前面");
+expect(xpage.includes("No.008"), "X 灵感缺少第八条");
+expect(xpage.indexOf("No.008") < xpage.indexOf("No.007") && xpage.indexOf("No.007") < xpage.indexOf("No.006") && xpage.indexOf("No.006") < xpage.indexOf("No.005") && xpage.indexOf("No.005") < xpage.indexOf("No.004") && xpage.indexOf("No.004") < xpage.indexOf("No.003"), "较新的日期应排在前面");
 expect(xpage.indexOf("No.003") < xpage.indexOf("No.002") && xpage.indexOf("No.002") < xpage.indexOf("No.001"), "同一天的新编号应排在前面");
 expect(xpage.includes("https://x.com/makeryinc/status/2131618364045074517"), "第四条缺少原帖");
 expect(xpage.includes("@makeryinc"), "第四条缺少作者");
@@ -107,6 +110,10 @@ expect(xpage.includes("@Linwzot"), "第七条缺少作者");
 expect(xpage.includes("开源项目 muse-talk"), "第七条缺少中文简介");
 expect(xpage.includes("https://github.com/nyosegawa/muse-talk"), "第七条提示词缺少仓库地址");
 expect(existsSync(join(dist, "assets/x/007.jpg")), "第七条图片没有复制进站点");
+expect(xpage.includes("https://x.com/TRTRGames00/status/2138132397887819925"), "第八条缺少原帖");
+expect(xpage.includes("@TRTRGames00"), "第八条缺少作者");
+expect(xpage.includes("独立 roguelike"), "第八条缺少中文简介");
+expect(existsSync(join(dist, "assets/x/008.jpg")), "第八条图片没有复制进站点");
 expect(xpage.includes("https://x.com/HeyLittleKhanaX/status/2131499554302509372"), "第三条缺少原帖");
 expect(xpage.includes("@HeyLittleKhanaX"), "第三条缺少作者");
 expect(existsSync(join(dist, "assets/x/003.jpg")), "第三条图片没有复制进站点");
@@ -133,6 +140,23 @@ expect(bili.includes("NexusSeven"), "B站素材缺少投稿人");
 expect(bili.includes(`${base}/assets/bili/001.jpg`), "B站素材图片路径不对");
 expect(existsSync(join(dist, "assets/bili/001.jpg")), "B站素材图片没有复制进站点");
 expect(github.includes("B站素材"), "仓库页应能进入 B站素材");
+expect(github.includes("TikTok 素材"), "仓库页应能进入 TikTok 素材");
+const tiktok = readFileSync(join(dist, "tiktok/index.html"), "utf8");
+expect(tiktok.includes('class="switch"'), "TikTok 素材页缺少板块开关");
+expect(tiktok.includes("No.001"), "TikTok 素材缺少编号");
+expect(tiktok.includes("No.002"), "TikTok 素材缺少第二条");
+expect(tiktok.indexOf("No.002") < tiktok.indexOf("No.001"), "同一天的新编号应排在前面");
+expect(tiktok.includes("https://www.tiktok.com/@setermd/video/7704845355585686790"), "第一条缺少原视频");
+expect(tiktok.includes("https://www.tiktok.com/@lokio289/video/7705906339779726623"), "第二条缺少原视频");
+expect(tiktok.includes("去 TikTok 看"), "TikTok 素材缺少去 TikTok 看");
+expect(tiktok.includes("复制给 AI"), "TikTok 素材缺少复制给 AI");
+expect(tiktok.includes("用途"), "TikTok 素材缺少用途");
+expect(tiktok.includes("@setermd"), "第一条缺少作者");
+expect(tiktok.includes("@lokio289"), "第二条缺少作者");
+expect(tiktok.includes(`${base}/assets/tiktok/001.jpg`), "TikTok 素材图片路径不对");
+expect(existsSync(join(dist, "assets/tiktok/001.jpg")), "TikTok 第一条图片没有复制进站点");
+expect(existsSync(join(dist, "assets/tiktok/002.jpg")), "TikTok 第二条图片没有复制进站点");
+expect(tiktok.includes("/sfx-designer") && !tiktok.includes("sfx-designer.com"), "TikTok 提示词应写技能名，且不编造下载地址");
 expect(!/\b(Inter|Roboto|linear-gradient|radial-gradient)\b/i.test(css), "CSS 里不该出现被禁的字体或渐变");
 
 for (const name of ["fragment-mono-400.woff2", "noto-sans-sc-400.woff2", "noto-serif-sc-700.woff2"]) {
@@ -140,7 +164,8 @@ for (const name of ["fragment-mono-400.woff2", "noto-sans-sc-400.woff2", "noto-s
   expect(existsSync(file), `缺少字体 ${name}`);
   if (existsSync(file)) {
     const size = statSync(file).size;
-    expect(size > 500 && size < 2_000_000, `${name} 大小异常 ${size}`);
+    const floor = name.startsWith("noto-") ? 20_000 : 500;
+    expect(size > floor && size < 2_000_000, `${name} 大小异常 ${size}`);
   }
 }
 
