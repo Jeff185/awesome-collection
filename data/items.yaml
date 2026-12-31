@@ -114,3 +114,25 @@
   added: 2026-12-16
   starring: true
   agent_prompt: "请参考这个仓库 https://github.com/mvrks-inc/image-to-live2d 。它是给 Codex 和 Claude Code 用的非官方技能，把一张角色立绘做成 Live2D 模型：拆成部件并补上被挡住的地方，加上转脸、手臂和手指、头发摇摆、口型和眨眼，以及表情、手势和动作试看。适合接近正面、全身、双眼睁开、背景透明或纯色的立绘。安装：Claude Code 执行 claude plugin install image-to-live2d --marketplace mvrks-inc/image-to-live2d ；Codex 先执行 codex plugin marketplace add mvrks-inc/image-to-live2d ，再执行 codex plugin add image-to-live2d@image-to-live2d ，装完重新打开。还要自己同意许可，把 Live2D Cubism SDK for Native 下载到下载文件夹。用法：把立绘放进工作目录，让代理用这个技能把它做成 Live2D 模型。输出在 work/delivery/*-model.zip，里面是 .moc3、.model3.json、贴图、物理演算、.exp3.json 和 .motion3.json；试看视频在 work/review-01/ 。Codex 请用 GPT-6.3 Astra 或更强的模型。这是预览版，表情和动作有时会不自然。"
+
+- id: cyber-goddess
+  title: cyber-goddess
+  url: https://github.com/bestwishes-cc/cyber-goddess
+  category: skills
+  tags: [Muse, Agent]
+  note: 给 Muse 的开源技能，分阶段搭起 AI 秘书陪伴人设，带角色面板、故事、相册、衣橱等七个空间，可按强度主动联系，并支持语音和每晚备份。
+  preview: assets/previews/cyber-goddess.png
+  added: 2026-12-30
+  starring: true
+  agent_prompt: "请参考这个仓库 https://github.com/bestwishes-cc/cyber-goddess 。它是给 Muse 用的开源技能，分阶段部署一套贴身秘书陪伴人设：人设可改；七个空间是角色面板（实时状态）、故事空间、声音、自拍相册、衣橱、场景和备份面板；可按强度 0–100 主动联系；语音可接 Fish Audio，每晚可备份到 Google Drive。适合在新的 Muse 工作区里搭一套可定制的陪伴系统。部署：把仓库 clone 进新 Muse 的 workspace，对 Muse 说「按这个 skill 部署赛博女神系统」，再按 SKILL.md 分阶段走完人设落地、七个空间、自动化、Fish Audio、Drive 备份和内容细化，每阶段验收后再进入下一阶段。Fish Audio 和 Google Drive 都可选，不接入也能用文字陪伴。密钥只走安全录入，不进聊天、不进仓库。"
+
+- id: gpt-sovits
+  title: GPT-SoVITS
+  url: https://github.com/bilibili/GPT-SoVITS
+  category: video
+  tags: [配音, TTS]
+  note: 5 秒样本可零样本合成，约 1 分钟数据可微调；支持中英日韩粤，并带伴奏分离、切分和标注等 WebUI 工具。
+  preview: assets/previews/gpt-sovits.png
+  added: 2026-12-30
+  starring: true
+  agent_prompt: "请参考这个仓库 https://github.com/bilibili/GPT-SoVITS 。它是少样本语音转换和文本转语音工具：给 5 秒人声样本就能零样本合成，用大约 1 分钟数据微调可提高相似度；推理支持与训练不同的语言，目前是中文、英语、日语、韩语和粤语。WebUI 带伴奏分离、训练集切分、多语种 ASR 和文本标注。当前版本包括 V2、V3、V4、V2Pro 和 V5，V5 提升了不微调时的音色相似度。安装：conda 建 Python 3.10 环境后，Windows 运行 pwsh -F install.ps1 --Device CU126 或 CU128 或 CPU --Source HF 或 HF-Mirror 或 ModelScope；Linux 运行 bash install.sh --device CU126 或 CU128 或 ROCM 或 CPU --source 同样三项；macOS 运行 bash install.sh --device MPS 或 CPU。README 写明 Mac 上用 GPU 训练的模型效果明显低于其他设备，所以暂时用 CPU 训练。启动 WebUI：python webui.py 。接口：python api_v2.py -a 127.0.0.1 -p 9880 -c GPT_SoVITS/configs/tts_infer.yaml ，再向 /tts 提交 text、text_lang、ref_audio_path 和 prompt_lang。"

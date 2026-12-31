@@ -1,5 +1,7 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadData, loadInspirations, loadMaterials } from "./data.mjs";
@@ -479,6 +481,36 @@ async function writeFonts(text) {
   }
 }
 
+async function downloadFont(url, family) {
+  const fontResponse = await fetch(url, { headers: { "User-Agent": fontAgent } });
+  if (!fontResponse.ok) throw new Error(`字体文件失败 ${fontResponse.status} ${family}`);
+  return Buffer.from(await fontResponse.arrayBuffer());
+}
+
+async function mergeFontSlices(urls, sample, family) {
+  const dir = mkdtempSync(join(tmpdir(), "awesome-fonts-"));
+  try {
+    const files = [];
+    for (const [index, url] of urls.entries()) {
+      const file = join(dir, `${index}.woff2`);
+      writeFileSync(file, await downloadFont(url, family));
+      files.push(file);
+    }
+    const out = join(dir, "subset.woff2");
+    const textFile = join(dir, "chars.txt");
+    writeFileSync(textFile, sample);
+    const result = spawnSync("python3", [join(root, "scripts/subset-fonts.py"), out, textFile, ...files], {
+      encoding: "utf8",
+    });
+    if (result.status !== 0) {
+      throw new Error(`${family} 字体切片合并失败：${(result.stderr || result.stdout || "").trim()}`);
+    }
+    return readFileSync(out);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function cachedFont(family, weight, sample, name) {
   const cacheDir = join(root, ".cache/fonts");
   mkdirSync(cacheDir, { recursive: true });
@@ -493,11 +525,9 @@ async function cachedFont(family, weight, sample, name) {
     const cssResponse = await fetch(cssUrl, { headers: { "User-Agent": fontAgent } });
     if (!cssResponse.ok) throw new Error(`字体 CSS 失败 ${cssResponse.status} ${family}`);
     const css = await cssResponse.text();
-    const match = css.match(/url\((https:[^)]+)\)/);
-    if (!match) throw new Error(`没有解析到 ${family} 的字体地址`);
-    const fontResponse = await fetch(match[1], { headers: { "User-Agent": fontAgent } });
-    if (!fontResponse.ok) throw new Error(`字体文件失败 ${fontResponse.status} ${family}`);
-    const bytes = Buffer.from(await fontResponse.arrayBuffer());
+    const urls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map((match) => match[1]);
+    if (!urls.length) throw new Error(`没有解析到 ${family} 的字体地址`);
+    const bytes = urls.length === 1 ? await downloadFont(urls[0], family) : await mergeFontSlices(urls, sample, family);
     if (bytes.length < 500 || bytes.length > 2_000_000) {
       throw new Error(`${family} 字体大小异常: ${bytes.length} 字节`);
     }
@@ -505,7 +535,7 @@ async function cachedFont(family, weight, sample, name) {
     return cached;
   } catch (error) {
     const fallback = join(root, "src/fonts", name);
-    if (!existsSync(fallback)) throw error;
+    if (!existsSync(fallback) || statSync(fallback).size < 20_000) throw error;
     console.warn(`字体下载失败，改用仓库里的 ${name}：${error.message}`);
     return fallback;
   }
