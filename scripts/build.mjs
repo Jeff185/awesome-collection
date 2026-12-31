@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadData, loadInspirations, loadMaterials } from "./data.mjs";
+import { loadData, loadInspirations, loadMaterials, loadTiktok } from "./data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -16,6 +16,7 @@ const fontAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
 const { categories, items } = loadData();
 const inspirations = loadInspirations();
 const materials = loadMaterials();
+const tiktok = loadTiktok();
 const categoryById = new Map(categories.map((category) => [category.id, category]));
 const tagged = items.map((item) => ({
   ...item,
@@ -32,7 +33,7 @@ pages.push({
   path: "/",
   file: "index.html",
   title: "收藏册",
-  description: "标过星的 GitHub 仓库，和从 X 收来的做法，两块并列。",
+  description: "标过星的 GitHub 仓库，以及从 X、B 站和 TikTok 收来的参考。",
   section: "home",
 });
 
@@ -101,6 +102,17 @@ pages.push({
   materials,
 });
 
+pages.push({
+  path: "/tiktok/",
+  file: "tiktok/index.html",
+  title: "TikTok 素材",
+  description: "从 TikTok 收来的画面，记下用途。",
+  heading: "TikTok 素材",
+  lede: "从 TikTok 收来的画面，记下要拿来做什么。",
+  section: "tiktok",
+  tiktok,
+});
+
 const htmlPages = pages.map((page) => ({ ...page, html: render(page) }));
 htmlPages.push({
   file: "404.html",
@@ -138,8 +150,9 @@ for (const item of tagged) {
 }
 for (const entry of inspirations) copyAsset(entry.image);
 for (const entry of materials) copyAsset(entry.image);
+for (const entry of tiktok) copyAsset(entry.image);
 
-console.log(`已生成 ${htmlPages.length} 个页面，${tagged.length} 条仓库，${inspirations.length} 条 X 灵感，${materials.length} 条 B站素材，字体子集 ${[...charset].length} 个字符。`);
+console.log(`已生成 ${htmlPages.length} 个页面，${tagged.length} 条仓库，${inspirations.length} 条 X 灵感，${materials.length} 条 B站素材，${tiktok.length} 条 TikTok 素材，字体子集 ${[...charset].length} 个字符。`);
 
 function copyAsset(relativePath) {
   const from = join(root, relativePath);
@@ -168,7 +181,9 @@ function render(page) {
         ? `${renderMast(page)}${renderX(page)}`
         : page.section === "bili"
           ? `${renderMast(page)}${renderBili(page)}`
-          : `${renderMast(page)}${renderRepos(page, nav, allCurrent, home)}`;
+          : page.section === "tiktok"
+            ? `${renderMast(page)}${renderTiktok(page)}`
+            : `${renderMast(page)}${renderRepos(page, nav, allCurrent, home)}`;
 
   return `<!DOCTYPE html>
 <html lang="zh-Hans">
@@ -205,7 +220,7 @@ function render(page) {
   </main>
   <footer class="colophon">
     <div class="wrap">
-      <p>仓库写在 data/items.yaml，X 灵感写在 data/x-inspirations.yaml，B站素材写在 data/bili-materials.yaml。改完推到 main，Actions 会把它发布到 Pages。</p>
+      <p>仓库写在 data/items.yaml，X 灵感写在 data/x-inspirations.yaml，B站素材写在 data/bili-materials.yaml，TikTok 素材写在 data/tiktok-materials.yaml。改完推到 main，Actions 会把它发布到 Pages。</p>
       <p class="foot-links">
         <a href="${repo}">查看仓库</a>
         <a href="${esc(home)}">回到首页</a>
@@ -223,10 +238,12 @@ function renderSwitch(page) {
   const reposCurrent = page.section === "repos" ? ' aria-current="page"' : "";
   const xCurrent = page.section === "x" ? ' aria-current="page"' : "";
   const biliCurrent = page.section === "bili" ? ' aria-current="page"' : "";
+  const tiktokCurrent = page.section === "tiktok" ? ' aria-current="page"' : "";
   return `<nav class="switch" aria-label="板块">
         <a href="${esc(href("/github/"))}"${reposCurrent}><span>GitHub 仓库</span><span class="n">${tagged.length}</span></a>
         <a href="${esc(href("/x/"))}"${xCurrent}><span>X 灵感</span><span class="n">${inspirations.length}</span></a>
         <a href="${esc(href("/bili/"))}"${biliCurrent}><span>B站素材</span><span class="n">${materials.length}</span></a>
+        <a href="${esc(href("/tiktok/"))}"${tiktokCurrent}><span>TikTok 素材</span><span class="n">${tiktok.length}</span></a>
       </nav>`;
 }
 
@@ -270,7 +287,23 @@ function renderHome() {
     strip: "strip-wide",
     images: materials.slice(0, 3).map((entry) => imageSrc(entry.image)),
   });
+  const tiktokGate = renderGate({
+    href: href("/tiktok/"),
+    title: "TikTok 素材",
+    count: tiktok.length,
+    lede: "从 TikTok 收来的画面，记下用途。",
+    strip: "strip-stills",
+    images: tiktok.slice(0, 3).map((entry) => imageSrc(entry.image)),
+  });
   const recent = [
+    ...tiktok.slice(0, 2).map((entry) => ({
+      kind: "TikTok 素材",
+      title: entry.label,
+      note: entry.summary,
+      url: entry.url,
+      image: imageSrc(entry.image),
+      added: entry.added,
+    })),
     ...materials.slice(0, 2).map((entry) => ({
       kind: "B站素材",
       title: entry.label,
@@ -313,12 +346,13 @@ function renderHome() {
     .join("");
   return `<header class="home-mast">
         <h1>收藏册</h1>
-        <p class="lede">三块并列：标过星的仓库、从 X 收来的做法，和 B 站上的参考画面。</p>
+        <p class="lede">四块并列：标过星的仓库、从 X 收来的做法，以及 B 站和 TikTok 上的参考画面。</p>
       </header>
       <div class="gates">
         ${repoGate}
         ${xGate}
         ${biliGate}
+        ${tiktokGate}
       </div>
       <section class="recent" aria-labelledby="recent-title">
         <h2 id="recent-title">最近收进</h2>
@@ -421,6 +455,35 @@ function renderBili(page) {
       <ul class="slips x-list">${cards}</ul>`;
 }
 
+function renderTiktok(page) {
+  const cards = page.tiktok
+    .map((entry) => {
+      const prompt = String(entry.agent_prompt).replace(/\s+/g, " ").trim();
+      const handle = entry.handle.replace(/^@/, "");
+      return `<li class="slip x-card">
+        <a class="frame" href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">
+          <img src="${esc(href(`/${entry.image}`))}" alt="">
+        </a>
+        <div class="slip-body">
+          <div class="x-head">
+            <h2 class="x-no">${esc(entry.label)}</h2>
+            <time datetime="${esc(entry.added)}">${esc(entry.added)}</time>
+          </div>
+          <p class="intro">${esc(entry.summary)}</p>
+          <p class="x-author">${esc(entry.author)} <span>@${esc(handle)}</span></p>
+          <p class="bili-extra"><span>用途</span> ${esc(entry.purpose)}</p>
+          <div class="actions">
+            <a class="btn btn-open" href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">去 TikTok 看<span class="sr">，在新标签页打开</span></a>
+            <button type="button" class="btn btn-copy" data-prompt="${esc(prompt)}">复制给 AI</button>
+          </div>
+        </div>
+      </li>`;
+    })
+    .join("");
+  return `<p class="count"><span>${page.tiktok.length}</span> <span class="unit">条</span></p>
+      <ul class="slips x-list">${cards}</ul>`;
+}
+
 function renderSlip(item, currentTag) {
   const prompt = String(item.agent_prompt || "").replace(/\s+/g, " ").trim();
   const search = [item.title, item.note, prompt, item.number, ...item.tags].join(" ").toLowerCase();
@@ -516,7 +579,8 @@ async function cachedFont(family, weight, sample, name) {
   mkdirSync(cacheDir, { recursive: true });
   const hash = createHash("sha256").update(`${family}|${weight}|${sample}`).digest("hex").slice(0, 20);
   const cached = join(cacheDir, `${name}.${hash}.woff2`);
-  if (existsSync(cached) && statSync(cached).size > 500) return cached;
+  const floor = name.startsWith("noto-") ? 20_000 : 500;
+  if (existsSync(cached) && statSync(cached).size > floor) return cached;
 
   const familyParam = family.replaceAll(" ", "+");
   const cssUrl = `https://fonts.googleapis.com/css2?family=${familyParam}:wght@${weight}&text=${encodeURIComponent(sample)}&display=swap`;
@@ -528,14 +592,14 @@ async function cachedFont(family, weight, sample, name) {
     const urls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map((match) => match[1]);
     if (!urls.length) throw new Error(`没有解析到 ${family} 的字体地址`);
     const bytes = urls.length === 1 ? await downloadFont(urls[0], family) : await mergeFontSlices(urls, sample, family);
-    if (bytes.length < 500 || bytes.length > 2_000_000) {
+    if (bytes.length < floor || bytes.length > 2_000_000) {
       throw new Error(`${family} 字体大小异常: ${bytes.length} 字节`);
     }
     writeFileSync(cached, bytes);
     return cached;
   } catch (error) {
     const fallback = join(root, "src/fonts", name);
-    if (!existsSync(fallback) || statSync(fallback).size < 20_000) throw error;
+    if (!existsSync(fallback) || statSync(fallback).size < floor) throw error;
     console.warn(`字体下载失败，改用仓库里的 ${name}：${error.message}`);
     return fallback;
   }
